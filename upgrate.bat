@@ -1,47 +1,100 @@
+
 @echo off
-setlocal enabledelayedexpansion
-chcp 65001 > nul
+chcp 65001 >nul
+setlocal
+title MagTech - GitHub 自动推送
 
-title 🚀 一键推送到 GitHub - MagTech
+cd /d "%~dp0"
 
-echo --------------------------------------------------
-echo           GitHub 一键更新助手 (MagTech)
-echo --------------------------------------------------
+set "REPO_URL=https://github.com/sondaily/MagTech.git"
+
+echo ========================================
+echo       MagTech GitHub 自动推送工具
+echo ========================================
 echo.
 
-:: 检查是否存在 .git 文件夹
-if not exist ".git" (
-    echo [错误] 当前目录下未发现 .git 仓库，请确保在项目根目录运行。
+:: 检查 Git 是否安装
+git --version >nul 2>&1
+if errorlevel 1 (
+    echo [错误] 未检测到 Git，请先安装 Git。
     pause
-    exit /b
+    exit /b 1
 )
 
-:: 显示当前状态
-echo [1/3] 正在检查文件变更...
-git status -s
-echo.
+:: 首次运行：自动初始化 Git 仓库
+if not exist ".git" (
+    echo [提示] 首次运行，正在初始化 Git...
+    git init
+    if errorlevel 1 goto ERROR
+)
 
-:: 询问提交说明
-set /p commit_msg="请输入代码更新说明 (直接按回车将使用默认时间戳): "
+:: 设置主分支名称
+git branch -M main
+if errorlevel 1 goto ERROR
 
-:: 如果没有输入说明，则使用当前日期时间
-if "!commit_msg!"=="" (
-    set "commit_msg=自动更新: %date% %time%"
+:: 检查远程仓库
+git remote get-url origin >nul 2>&1
+
+if errorlevel 1 (
+    echo [提示] 正在绑定 GitHub 仓库...
+    git remote add origin "%REPO_URL%"
+    if errorlevel 1 goto ERROR
+) else (
+    for /f "delims=" %%U in ('git remote get-url origin') do set "CURRENT_URL=%%U"
+
+    if /i not "%CURRENT_URL%"=="%REPO_URL%" (
+        echo [错误] 当前 origin 指向其他仓库：
+        echo %CURRENT_URL%
+        echo.
+        echo 为避免误操作，本工具不会自动修改远程地址。
+        pause
+        exit /b 1
+    )
 )
 
 echo.
-echo [2/3] 正在添加并提交变更...
-echo 说明: !commit_msg!
-git add .
-git commit -m "!commit_msg!"
+echo [1/4] 当前修改：
+git status --short
+echo.
+
+set /p "MESSAGE=请输入本次更新说明："
+if not defined MESSAGE set "MESSAGE=Update MagTech website"
 
 echo.
-echo [3/3] 正在推送到远程仓库...
-git push
+echo [2/4] 添加项目文件...
+git add -A
+if errorlevel 1 goto ERROR
+
+git diff --cached --quiet
+if not errorlevel 1 (
+    echo 没有新的修改需要提交。
+    goto PUSH
+)
 
 echo.
-echo --------------------------------------------------
-echo ✅ 操作完成！
-echo --------------------------------------------------
+echo [3/4] 提交修改...
+git commit -m "%MESSAGE%"
+if errorlevel 1 goto ERROR
+
+:PUSH
+echo.
+echo [4/4] 推送到 GitHub...
+git push -u origin main
+if errorlevel 1 goto ERROR
+
+echo.
+echo ========================================
+echo              推送成功！
+echo ========================================
+echo 仓库：https://github.com/sondaily/MagTech
 echo.
 pause
+exit /b 0
+
+:ERROR
+echo.
+echo [错误] 操作未完成，请检查上方提示。
+echo 如果是首次推送，请确认 GitHub 仓库是否为空，
+echo 以及本地 GitHub 身份验证是否已完成。
+pause
+exit /b 1

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车辆编组</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        body {
+            display: flex;
+            color: var(--text-main);
+            font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        }
+
+        .formation-copy {
+            flex: 0 0 20%;
+            width: 20%;
+            height: 100%;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            background: transparent;
+            text-align: center;
+        }
+
+        .formation-gallery {
+            flex: 0 0 80%;
+            width: 80%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        #formationCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            filter: drop-shadow(0 24px 14px rgba(0, 0, 0, 0.68));
+        }
+
+        .loading-indicator {
+            position: absolute;
+            right: 1.5rem;
+            bottom: 1.5rem;
+            color: var(--text-muted);
+            font: 11px/1.4 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+            letter-spacing: 0.08em;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--accent);
+            background: var(--accent-text-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: clamp(1.8rem, 3vw, 3.5rem);
+            line-height: 1.2;
+        }
+
+        h2 {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: clamp(1rem, 1.5vw, 1.5rem);
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .formation-status {
+            position: relative;
+            display: grid;
+            grid-template-rows: repeat(3, 1fr);
+            align-items: center;
+            width: 100%;
+            height: clamp(5rem, 13vh, 7.5rem);
+        }
+
+        .formation-status-item {
+            display: block;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            white-space: nowrap;
+            color: var(--text-main);
+            font-size: clamp(1rem, 1.5vw, 1.5rem);
+            line-height: 1.4;
+            transition: color 420ms ease;
+        }
+
+        .formation-status-item.is-active {
+            color: var(--primary);
+        }
+
+        .formation-status-indicator {
+            position: absolute;
+            top: 0;
+            left: 10%;
+            width: 80%;
+            height: 33.333%;
+            border-left: 3px solid var(--primary);
+            border-radius: 999px;
+            background: rgba(25, 72, 181, 0.08);
+            transform: translateY(0);
+            transition: transform 720ms cubic-bezier(0.22, 1.45, 0.36, 1);
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .formation-copy {
+                flex: 0 0 20%;
+                width: 100%;
+                height: 20%;
+                padding: 0.5rem 8vw;
+                gap: 0.4rem;
+                text-align: center;
+            }
+
+            .formation-status {
+                height: clamp(4rem, 11vh, 5rem);
+            }
+
+            .formation-status-item {
+                font-size: 0.95rem;
+            }
+
+            .formation-gallery {
+                flex: 0 0 80%;
+                width: 100%;
+                height: 80%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../theme.css">
+</head>
+
+<body>
+    <section class="formation-copy" aria-label="车辆编组介绍">
+        <h1>车辆编组</h1>
+        <div class="formation-status" id="formation-status" role="status" aria-live="polite">
+            <span class="formation-status-indicator" id="formation-status-indicator" aria-hidden="true"></span>
+            <span class="formation-status-item" data-label="none">无编组</span>
+            <span class="formation-status-item" data-label="two">两车编组</span>
+            <span class="formation-status-item" data-label="multi">多车编组</span>
+        </div>
+    </section>
+
+    <div class="formation-gallery" aria-label="车辆编组序列帧动画">
+        <canvas id="formationCanvas" aria-label="车辆编组动画"></canvas>
+        <div class="loading-indicator" id="loading" aria-live="polite">LOADING 0%</div>
+    </div>
+    <script>
+        const CONFIG = {
+            totalFrames: 101,
+            imagePath: './frames_2/move',
+            imageSuffix: '.webp',
+            batchSize: 8,
+            easingTime: 90,
+            maxDpr: 2,
+            stopThreshold: 0.015
+        };
+
+        const canvas = document.getElementById('formationCanvas');
+        const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+        const loading = document.getElementById('loading');
+        const statusItems = [...document.querySelectorAll('.formation-status-item')];
+        const statusIndicator = document.getElementById('formation-status-indicator');
+        const expectedParentOrigin = document.referrer
+            ? new URL(document.referrer).origin
+            : null;
+        const images = new Array(CONFIG.totalFrames);
+
+        let currentFrame = 0;
+        let targetFrame = 0;
+        let loadedCount = 0;
+        let failedCount = 0;
+        let animationStarted = false;
+        let animationRunning = false;
+        let lastTime = 0;
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+        let canvasDpr = 1;
+        let activeFormationLabel = null;
+
+        function updateFormationStatus(frame) {
+            let label = null;
+
+            if (frame >= 0 && frame <= 30) {
+                label = '无编组';
+            } else if (frame >= 35 && frame <= 65) {
+                label = '两车编组';
+            } else if (frame >= 71 && frame <= 100) {
+                label = '多车编组';
+            }
+
+            if (!label || label === activeFormationLabel) return;
+
+            activeFormationLabel = label;
+            const activeIndex = statusItems.findIndex((item) => item.dataset.label === (
+                label === '无编组' ? 'none' : label === '两车编组' ? 'two' : 'multi'
+            ));
+            if (activeIndex < 0) return;
+
+            statusIndicator.style.transform = `translateY(${activeIndex * 100}%)`;
+            statusItems.forEach((item, index) => item.classList.toggle('is-active', index === activeIndex));
+        }
+
+        updateFormationStatus(0);
+
+        function getImagePath(index) {
+            return `${CONFIG.imagePath}${String(index).padStart(4, '0')}${CONFIG.imageSuffix}`;
+        }
+
+        function updateLoading() {
+            const completed = loadedCount + failedCount;
+            const progress = Math.round(completed / CONFIG.totalFrames * 100);
+            loading.textContent = `LOADING ${progress}%`;
+
+            if (completed === CONFIG.totalFrames) {
+                if (failedCount > 0) {
+                    loading.textContent = `LOADED ${loadedCount}/${CONFIG.totalFrames}`;
+                } else {
+                    loading.hidden = true;
+                }
+            }
+        }
+
+        function loadImage(index) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                images[index] = img;
+
+                img.onload = async () => {
+                    try {
+                        if (img.decode) await img.decode();
+                    } catch (error) {
+                        // Keep the loaded image if decode is unsupported by the browser.
+                    }
+
+                    loadedCount++;
+                    updateLoading();
+                    if (animationStarted && renderFrame(currentFrame)) {
+                        updateFormationStatus(Math.round(currentFrame));
+                    }
+                    resolve(true);
+                };
+
+                img.onerror = () => {
+                    failedCount++;
+                    console.warn('序列帧加载失败：', getImagePath(index));
+                    updateLoading();
+                    resolve(false);
+                };
+
+                img.src = getImagePath(index);
+            });
+        }
+
+        async function preloadImages() {
+            await loadImage(0);
+            animationStarted = true;
+            resizeCanvas();
+            renderFrame(0);
+
+            for (let start = 1; start < CONFIG.totalFrames; start += CONFIG.batchSize) {
+                const end = Math.min(start + CONFIG.batchSize, CONFIG.totalFrames);
+                await Promise.all(
+                    Array.from({ length: end - start }, (_, offset) => loadImage(start + offset))
+                );
+            }
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvasDpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
+            canvasWidth = rect.width;
+            canvasHeight = rect.height;
+            canvas.width = Math.round(canvasWidth * canvasDpr);
+            canvas.height = Math.round(canvasHeight * canvasDpr);
+            ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+            renderFrame(currentFrame);
+        }
+
+        function renderFrame(frame) {
+            if (!animationStarted) return false;
+
+            const index = Math.max(0, Math.min(CONFIG.totalFrames - 1, Math.round(frame)));
+            const img = images[index];
+            if (!img || !img.complete || !img.naturalWidth) return false;
+
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            const scale = Math.min(canvasWidth / img.naturalWidth, canvasHeight / img.naturalHeight);
+            const width = img.naturalWidth * scale;
+            const height = img.naturalHeight * scale;
+            ctx.drawImage(img, (canvasWidth - width) / 2, (canvasHeight - height) / 2, width, height);
+            return true;
+        }
+
+        function startAnimation() {
+            if (!animationStarted || animationRunning) return;
+            animationRunning = true;
+            lastTime = 0;
+            requestAnimationFrame(animate);
+        }
+
+        function animate(timestamp) {
+            if (!animationRunning) return;
+
+            const deltaTime = lastTime ? Math.min(timestamp - lastTime, 50) : 16.67;
+            lastTime = timestamp;
+            const alpha = 1 - Math.exp(-deltaTime / CONFIG.easingTime);
+            currentFrame += (targetFrame - currentFrame) * alpha;
+
+            if (Math.abs(targetFrame - currentFrame) < CONFIG.stopThreshold) {
+                currentFrame = targetFrame;
+                if (renderFrame(currentFrame)) {
+                    updateFormationStatus(Math.round(currentFrame));
+                }
+                animationRunning = false;
+                return;
+            }
+
+            if (renderFrame(currentFrame)) {
+                updateFormationStatus(Math.round(currentFrame));
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('message', (event) => {
+            if (
+                event.source !== window.parent
+                || !expectedParentOrigin
+                || event.origin !== expectedParentOrigin
+                || !event.data
+                || event.data.type !== 'train-experience:progress'
+                || typeof event.data.progress !== 'number'
+                || !Number.isFinite(event.data.progress)
+                || event.data.progress < 0
+                || event.data.progress > 1
+            ) {
+                return;
+            }
+
+            targetFrame = event.data.progress * (CONFIG.totalFrames - 1);
+            startAnimation();
+        });
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(resizeCanvas, 100);
+        });
+
+        preloadImages().then(startAnimation);
+    </script>
+    <script src="../scroll-fade.js"></script>
+    <script src="../page-transition.js"></script>
+</body>
+
+</html>

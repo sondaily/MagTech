@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视觉展示</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        body {
+            display: block;
+            min-height: 0;
+            background: transparent;
+        }
+
+        .back1-page {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100svh;
+            padding: 8rem clamp(1.25rem, 6vw, 5rem) clamp(7rem, 16vh, 12rem);
+            background-image: url("../image_1/back_1.png");
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        .back1-copy {
+            width: min(100%, 62rem);
+            text-align: center;
+        }
+
+        .back1-copy h1 {
+            margin: 0 0 0.75rem;
+            font-size: var(--type-display);
+        }
+
+        .back1-copy p {
+            max-width: 48rem;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="back1-page">
+        <div class="back1-copy">
+            <h1 id="back1-title">标题占位文字</h1>
+            <p id="back1-description">正文占位文字</p>
+        </div>
+    </main>
+
+    <script>
+        (() => {
+            const copy = {
+                zh: {
+                    title: '标题占位文字',
+                    description: '正文占位文字'
+                },
+                en: {
+                    title: 'Title placeholder',
+                    description: 'Body placeholder text'
+                }
+            };
+            const title = document.getElementById('back1-title');
+            const description = document.getElementById('back1-description');
+            const expectedParentOrigin = document.referrer
+                ? new URL(document.referrer).origin
+                : null;
+
+            function setPageLanguage(lang) {
+                const language = lang === 'en' ? 'en' : 'zh';
+                document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
+                title.textContent = copy[language].title;
+                description.textContent = copy[language].description;
+            }
+
+            setPageLanguage(localStorage.getItem('lang') || 'zh');
+
+            window.addEventListener('message', (event) => {
+                if (
+                    event.source !== window.parent
+                    || !expectedParentOrigin
+                    || event.origin !== expectedParentOrigin
+                    || event.data?.type !== 'site:language-change'
+                    || !['zh', 'en'].includes(event.data.lang)
+                ) {
+                    return;
+                }
+
+                setPageLanguage(event.data.lang);
+            });
+        })();
+    </script>
+</body>
+
+</html>

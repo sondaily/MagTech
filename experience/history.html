@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发展历史</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        body {
+            display: flex;
+            color: var(--text-main);
+            font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        }
+
+        .history-image {
+            flex: 0 0 80%;
+            width: 80%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+        }
+
+        .history-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: transparent;
+        }
+
+        .history-copy {
+            flex: 0 0 20%;
+            width: 20%;
+            height: 100%;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            background: transparent;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--accent);
+            background: var(--accent-text-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: clamp(1.8rem, 3vw, 3.5rem);
+            line-height: 1.2;
+        }
+
+        h2 {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: clamp(1rem, 1.5vw, 1.5rem);
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .history-image {
+                flex: 0 0 75%;
+                width: 100%;
+                height: 75%;
+            }
+
+            .history-copy {
+                flex: 0 0 25%;
+                width: 100%;
+                height: 25%;
+                padding: 0.5rem 8vw 1rem;
+                gap: 0.4rem;
+                text-align: center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../theme.css">
+</head>
+
+<body>
+    <div class="history-image">
+        <img src="../image_1/首页历史-1.webp" alt="发展历史图片">
+    </div>
+    <section class="history-copy" aria-label="历史介绍">
+        <h1>发展历史</h1>
+        <h2>历史内容占位</h2>
+    </section>
+    <script src="../scroll-fade.js"></script>
+    <script src="../page-transition.js"></script>
+</body>
+
+</html>

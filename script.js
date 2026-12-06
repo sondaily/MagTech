@@ -1,32 +1,12 @@
-
-// Reveal animations on scroll
-const revealElements = document.querySelectorAll('.reveal');
-const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('active');
-        }
-    });
-}, {
-    threshold: 0.1
-});
-
-revealElements.forEach(el => {
-    revealObserver.observe(el);
-});
-
-// Smooth scrolling for nav links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
         if (target) {
-            // Close mobile menu if open
             const navLinks = document.getElementById('nav-links');
             if (navLinks.classList.contains('active')) {
                 navLinks.classList.remove('active');
             }
-
             target.scrollIntoView({
                 behavior: 'smooth'
             });
@@ -34,22 +14,6 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// Hero Background Carousel
-const slides = document.querySelectorAll('.carousel-slide');
-let currentSlide = 0;
-
-function nextSlide() {
-    if (slides.length === 0) return;
-    slides[currentSlide].classList.remove('active');
-    currentSlide = (currentSlide + 1) % slides.length;
-    slides[currentSlide].classList.add('active');
-}
-
-if (slides.length > 0) {
-    setInterval(nextSlide, 5000); // Switch every 5 seconds
-}
-
-// Sticky Navbar
 const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
     if (window.scrollY > 50) {
@@ -59,7 +23,6 @@ window.addEventListener('scroll', () => {
     }
 });
 
-// Mobile Menu Toggle
 const menuToggle = document.getElementById('menu-toggle');
 const navLinks = document.getElementById('nav-links');
 
@@ -69,7 +32,146 @@ if (menuToggle && navLinks) {
     });
 }
 
-// Contact Form AJAX Submission
+const PRESET_COLORS = [
+    { hex: '#0d0d0d', label: '曜石黑 #0d0d0d' },
+    { hex: '#020c47', label: '深海蓝 #020c47' },
+    { hex: '#6a1e3b', label: '酒红 #6a1e3b' },
+    { hex: '#ff8614', label: '活力橙 #ff8614' },
+    { hex: '#f4f1ea', label: '云母白 #f4f1ea' }
+];
+
+const SELECTION_BINDINGS = [
+    { selection: 'SEL_Body', materialName: 'M_Body_Paint' },
+    { selection: 'SEL_Waistline', materialName: 'M_Waistline' }
+];
+
+function initColorControlPanel() {
+    const iframe = document.getElementById('model-viewer-frame');
+    const statusEl = document.getElementById('model-read-status');
+    const resetBtn = document.getElementById('reset-colors-btn');
+    if (!iframe) return;
+
+    const initialColors = {};
+    let modelReady = false;
+
+    const updateSelectionUI = (selection, hexColor) => {
+        const container = document.getElementById(`swatches-${selection}`);
+        const hexLabel = document.getElementById(`hex-${selection}`);
+        const normalized = hexColor ? hexColor.toLowerCase() : '';
+
+        if (hexLabel) {
+            hexLabel.textContent = normalized ? normalized.toUpperCase() : '--';
+        }
+        if (!container) return;
+
+        container.querySelectorAll('.color-swatch-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.color === normalized);
+        });
+    };
+
+    const setControlsEnabled = (selection, enabled) => {
+        const container = document.getElementById(`swatches-${selection}`);
+        if (!container) return;
+        container.querySelectorAll('.color-swatch-btn').forEach((btn) => {
+            btn.disabled = !enabled;
+        });
+    };
+
+    const applySelectionColor = (selection, hexColor) => {
+        const normalized = hexColor.replace(/^#o/i, '#0').toLowerCase();
+        updateSelectionUI(selection, normalized);
+        if (iframe.contentWindow) {
+            iframe.contentWindow.postMessage({
+                type: 'SET_SELECTION_COLOR',
+                selection,
+                color: normalized
+            }, '*');
+        }
+    };
+
+    SELECTION_BINDINGS.forEach(({ selection }) => {
+        const container = document.getElementById(`swatches-${selection}`);
+        if (!container) return;
+
+        container.innerHTML = '';
+        PRESET_COLORS.forEach(({ hex, label }) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'color-swatch-btn';
+            btn.dataset.selection = selection;
+            btn.dataset.color = hex.toLowerCase();
+            btn.title = label;
+            btn.setAttribute('aria-label', `${selection} ${label}`);
+            btn.style.setProperty('--swatch-color', hex);
+            btn.disabled = true;
+
+            btn.addEventListener('click', () => {
+                if (!modelReady) return;
+                applySelectionColor(selection, hex);
+            });
+            container.appendChild(btn);
+        });
+    });
+
+    if (resetBtn) {
+        resetBtn.disabled = true;
+        resetBtn.addEventListener('click', () => {
+            if (!modelReady || !iframe.contentWindow) return;
+            iframe.contentWindow.postMessage({ type: 'RESET_COLORS' }, '*');
+            SELECTION_BINDINGS.forEach(({ selection }) => {
+                updateSelectionUI(selection, initialColors[selection] || '');
+            });
+        });
+    }
+
+    window.addEventListener('message', (event) => {
+        const data = event.data;
+        if (!data || typeof data !== 'object') return;
+
+        if (data.type === 'MODEL_READY' && data.selections) {
+            modelReady = true;
+            if (resetBtn) resetBtn.disabled = false;
+
+            const readyNames = [];
+            SELECTION_BINDINGS.forEach(({ selection, materialName }) => {
+                const info = data.selections[selection];
+                const matched = Boolean(info && info.matchedCount > 0);
+                setControlsEnabled(selection, matched);
+                if (matched) {
+                    initialColors[selection] = info.initialColor || '';
+                    updateSelectionUI(selection, info.initialColor || '');
+                    readyNames.push(`${selection}(${materialName})`);
+                }
+            });
+
+            if (statusEl) {
+                const lang = localStorage.getItem('lang') || 'zh';
+                statusEl.textContent = readyNames.length > 0
+                    ? (lang === 'en'
+                        ? `Loaded: ${readyNames.join(', ')}`
+                        : `已读取: ${readyNames.join('、')}`)
+                    : (lang === 'en'
+                        ? 'No matching selection materials found in GLB'
+                        : '未在模型中检测到对应选集材质');
+            }
+        } else if (data.type === 'MODEL_ERROR') {
+            if (statusEl) {
+                statusEl.textContent = data.message || 'GLB 模型加载失败';
+            }
+        }
+    });
+
+    const requestState = () => {
+        if (iframe.contentWindow) {
+            iframe.contentWindow.postMessage({ type: 'GET_MODEL_STATE' }, '*');
+        }
+    };
+    iframe.addEventListener('load', requestState);
+    requestState();
+}
+
+initColorControlPanel();
+
 const contactForm = document.getElementById('contact-form');
 if (contactForm) {
     contactForm.addEventListener('submit', async (e) => {
@@ -104,244 +206,5 @@ if (contactForm) {
         }
     });
 }
-
-
-gsap.registerPlugin(ScrollTrigger);
-
-/* ─── Hero Video Sequence Logic ──────────────────────────── */
-const heroCanvas = document.getElementById("hero-canvas");
-if (heroCanvas) {
-    const context = heroCanvas.getContext("2d");
-    heroCanvas.width = 1920;
-    heroCanvas.height = 1080;
-
-    const frameCount = 80;
-    const currentFrame = index => (
-        `image/frames_hero/frame_${(index + 1).toString().padStart(4, '0')}.webp`
-    );
-
-    const images = [];
-    const heroFrames = { frame: 0 };
-
-    for (let i = 0; i < frameCount; i++) {
-        const img = new Image();
-        img.src = currentFrame(i);
-        images.push(img);
-    }
-
-    images[0].onload = renderHeroFrame;
-
-    function renderHeroFrame() {
-        if (images[heroFrames.frame]) {
-            context.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
-            context.drawImage(images[heroFrames.frame], 0, 0, heroCanvas.width, heroCanvas.height);
-        }
-    }
-
-    gsap.to(heroFrames, {
-        frame: frameCount - 1,
-        snap: "frame",
-        ease: "none",
-        scrollTrigger: {
-            trigger: "#hero",
-            start: "top top",
-            end: "+=2000",
-            scrub: 1,
-            pin: true
-        },
-        onUpdate: renderHeroFrame
-    });
-}
-
-/* ─── One Video Sequence Logic ─────────────────────────────── */
-const oneCanvas = document.getElementById("one-canvas");
-if (oneCanvas) {
-    const context = oneCanvas.getContext("2d");
-    oneCanvas.width = 1920;
-    oneCanvas.height = 1080;
-
-    const frameCount = 90;
-    const currentFrame = index => (
-        `image/frames_one/frame_${(index + 1).toString().padStart(4, '0')}.webp`
-    );
-
-    const images = [];
-    const oneFrames = { frame: 0 };
-
-    for (let i = 0; i < frameCount; i++) {
-        const img = new Image();
-        img.src = currentFrame(i);
-        images.push(img);
-    }
-
-    images[0].onload = renderOneFrame;
-
-    function renderOneFrame() {
-        if (images[oneFrames.frame]) {
-            context.clearRect(0, 0, oneCanvas.width, oneCanvas.height);
-            context.drawImage(images[oneFrames.frame], 0, 0, oneCanvas.width, oneCanvas.height);
-        }
-    }
-
-    gsap.to(oneFrames, {
-        frame: frameCount - 1,
-        snap: "frame",
-        ease: "none",
-        scrollTrigger: {
-            trigger: "#one-video-scroll",
-            start: "top top",
-            end: "+=2500",
-            scrub: 1,
-            pin: true
-        },
-        onUpdate: renderOneFrame
-    });
-}
-
-/* ─── Specs Video Sequence Logic ───────────────────────────── */
-const specsCanvas = document.getElementById("specs-canvas");
-if (specsCanvas) {
-    const context = specsCanvas.getContext("2d");
-    specsCanvas.width = 1920;
-    specsCanvas.height = 1080;
-
-    const frameCount = 90;
-    const currentFrame = index => (
-        `image/frames_zhanshi/frame_${(index + 1).toString().padStart(4, '0')}.webp`
-    );
-
-    const images = [];
-    const specsFrames = { frame: 0 };
-
-    for (let i = 0; i < frameCount; i++) {
-        const img = new Image();
-        img.src = currentFrame(i);
-        images.push(img);
-    }
-
-    images[0].onload = renderSpecsFrame;
-
-    function renderSpecsFrame() {
-        if (images[specsFrames.frame]) {
-            context.clearRect(0, 0, specsCanvas.width, specsCanvas.height);
-            context.drawImage(images[specsFrames.frame], 0, 0, specsCanvas.width, specsCanvas.height);
-        }
-    }
-
-    gsap.to(specsFrames, {
-        frame: frameCount - 1,
-        snap: "frame",
-        ease: "none",
-        scrollTrigger: {
-            trigger: "#specs-step",
-            start: "top top",
-            end: "+=2000",
-            scrub: 1,
-            pin: true
-        },
-        onUpdate: renderSpecsFrame
-    });
-}
-
-/* ─── Liuti Video Sequence Logic ───────────────────────────── */
-const liutiCanvas = document.getElementById("liuti-canvas");
-if (liutiCanvas) {
-    const context = liutiCanvas.getContext("2d");
-    liutiCanvas.width = 1920;
-    liutiCanvas.height = 1080;
-
-    const frameCount = 90;
-    const currentFrame = index => (
-        `image/frames_liuti/frame_${(index + 1).toString().padStart(4, '0')}.webp`
-    );
-
-    const images = [];
-    const liutiFrames = { frame: 0 };
-
-    for (let i = 0; i < frameCount; i++) {
-        const img = new Image();
-        img.src = currentFrame(i);
-        images.push(img);
-    }
-
-    images[0].onload = renderLiutiFrame;
-
-    function renderLiutiFrame() {
-        if (images[liutiFrames.frame]) {
-            context.clearRect(0, 0, liutiCanvas.width, liutiCanvas.height);
-            context.drawImage(images[liutiFrames.frame], 0, 0, liutiCanvas.width, liutiCanvas.height);
-        }
-    }
-
-    gsap.to(liutiFrames, {
-        frame: frameCount - 1,
-        snap: "frame",
-        ease: "none",
-        scrollTrigger: {
-            trigger: "#liuti-video-scroll",
-            start: "top top",
-            end: "+=2500",
-            scrub: 1,
-            pin: true
-        },
-        onUpdate: renderLiutiFrame
-    });
-}
-
-// 确保刷新，避免布局偏移
-ScrollTrigger.refresh();
-
-// /* ─── Pointer Mask Reveal Interactive Logic (#tech-passive) ─── */
-// const techPassiveSection = document.getElementById('tech-passive', 'tech-active');
-// if (techPassiveSection) {
-//     const fgImg = techPassiveSection.querySelector('.mask-img-fg');
-//     if (fgImg) {
-//         techPassiveSection.addEventListener('pointermove', (e) => {
-//             const rect = techPassiveSection.getBoundingClientRect();
-//             const x = e.clientX - rect.left;
-//             const y = e.clientY - rect.top;
-
-//             fgImg.style.setProperty('--mouse-x', `${x}px`);
-//             fgImg.style.setProperty('--mouse-y', `${y}px`);
-//         });
-
-//         techPassiveSection.addEventListener('pointerleave', () => {
-//             fgImg.style.setProperty('--mouse-x', `-1000px`);
-//             fgImg.style.setProperty('--mouse-y', `-1000px`);
-//         });
-//     }
-// }
-
-/* ─── Pointer Mask Reveal Interactive Logic (#tech-passive & #tech-active) ─── */
-// 使用 querySelectorAll 匹配多个 ID
-const revealSections = document.querySelectorAll('#tech-passive, #tech-active');
-
-revealSections.forEach((section) => {
-    const fgImg = section.querySelector('.mask-img-fg');
-    if (!fgImg) return;
-
-    let rafId = null;
-
-    section.addEventListener('pointermove', (e) => {
-        const rect = section.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        // 使用 requestAnimationFrame 优化性能，避免高刷屏掉帧
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(() => {
-            fgImg.style.setProperty('--mouse-x', `${x}px`);
-            fgImg.style.setProperty('--mouse-y', `${y}px`);
-        });
-    });
-
-    section.addEventListener('pointerleave', () => {
-        if (rafId) cancelAnimationFrame(rafId);
-        fgImg.style.setProperty('--mouse-x', `-1000px`);
-        fgImg.style.setProperty('--mouse-y', `-1000px`);
-    });
-});
-
-
 
 

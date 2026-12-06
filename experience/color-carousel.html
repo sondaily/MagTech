@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>列车涂装轮播</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        body {
+            display: block;
+            min-height: 0;
+            background: transparent;
+        }
+
+        .color-carousel-page {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            height: 100svh;
+            min-height: 320px;
+            padding: clamp(2rem, 5vw, 5rem);
+        }
+
+        .color-carousel-viewport {
+            width: 100%;
+            cursor: grab;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .color-carousel-viewport.is-dragging {
+            cursor: grabbing;
+        }
+
+        .color-carousel-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            align-items: center;
+            gap: 0;
+        }
+
+        .color-carousel-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        button.color-carousel-control {
+            position: absolute;
+            top: 50%;
+            z-index: 2;
+            display: grid;
+            width: 2.75rem;
+            height: 2.75rem;
+            padding: 0;
+            place-items: center;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(25, 72, 181, 0.82);
+            color: #fff;
+            font-size: 1.5rem;
+            line-height: 1;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+
+        button.color-carousel-control:hover {
+            background: #1948b5;
+        }
+
+        .color-carousel-control--previous {
+            left: 0.75rem;
+        }
+
+        .color-carousel-control--next {
+            right: 0.75rem;
+        }
+
+        @media (max-width: 640px) {
+            .color-carousel-page {
+                padding: 1rem 2.5rem;
+            }
+
+            .color-carousel-grid {
+                gap: 0;
+            }
+
+            button.color-carousel-control {
+                width: 2rem;
+                height: 2rem;
+                font-size: 1.15rem;
+            }
+
+            .color-carousel-control--previous {
+                left: 0.2rem;
+            }
+
+            .color-carousel-control--next {
+                right: 0.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="color-carousel-page">
+        <button class="color-carousel-control color-carousel-control--previous" type="button"
+            aria-label="上一张涂装">‹</button>
+        <div class="color-carousel-viewport" id="color-carousel-viewport" tabindex="0"
+            aria-label="涂装图片轮播，可拖动切换">
+            <div class="color-carousel-grid">
+                <img class="color-carousel-image" src="../image_1/color-1.webp" alt="涂装方案 1" draggable="false">
+                <img class="color-carousel-image" src="../image_1/color-2.webp" alt="涂装方案 2" draggable="false">
+                <img class="color-carousel-image" src="../image_1/color-3.webp" alt="涂装方案 3" draggable="false">
+                <img class="color-carousel-image" src="../image_1/color-4.webp" alt="涂装方案 4" draggable="false">
+            </div>
+        </div>
+        <button class="color-carousel-control color-carousel-control--next" type="button"
+            aria-label="下一张涂装">›</button>
+    </main>
+
+    <script>
+        (() => {
+            const images = [
+                '../image_1/color-1.webp',
+                '../image_1/color-2.webp',
+                '../image_1/color-3.webp',
+                '../image_1/color-4.webp',
+                '../image_1/color_5.webp',
+                '../image_1/color-6.webp',
+                '../image_1/color-7.webp'
+            ];
+            const viewport = document.getElementById('color-carousel-viewport');
+            const imageElements = [...viewport.querySelectorAll('.color-carousel-image')];
+            const previousButton = document.querySelector('.color-carousel-control--previous');
+            const nextButton = document.querySelector('.color-carousel-control--next');
+            let firstImage = 0;
+            let dragStartX = null;
+
+            function renderImages() {
+                imageElements.forEach((image, slot) => {
+                    const imageNumber = (firstImage + slot) % images.length;
+                    image.src = images[imageNumber];
+                    image.alt = `涂装方案 ${imageNumber + 1}`;
+                });
+            }
+
+            function moveCarousel(direction) {
+                firstImage = (firstImage + direction + images.length) % images.length;
+                renderImages();
+            }
+
+            previousButton.addEventListener('click', () => moveCarousel(-1));
+            nextButton.addEventListener('click', () => moveCarousel(1));
+
+            viewport.addEventListener('pointerdown', (event) => {
+                if (event.button !== 0) return;
+                dragStartX = event.clientX;
+                viewport.setPointerCapture(event.pointerId);
+                viewport.classList.add('is-dragging');
+            });
+
+            viewport.addEventListener('pointerup', (event) => {
+                if (dragStartX === null) return;
+                const distance = event.clientX - dragStartX;
+                dragStartX = null;
+                viewport.classList.remove('is-dragging');
+
+                if (Math.abs(distance) < 36) return;
+                moveCarousel(distance < 0 ? 1 : -1);
+            });
+
+            viewport.addEventListener('pointercancel', () => {
+                dragStartX = null;
+                viewport.classList.remove('is-dragging');
+            });
+
+            viewport.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowLeft') moveCarousel(-1);
+                if (event.key === 'ArrowRight') moveCarousel(1);
+            });
+
+            renderImages();
+        })();
+    </script>
+</body>
+
+</html>
