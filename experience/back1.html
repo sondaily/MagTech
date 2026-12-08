@@ -28,8 +28,8 @@
 
         .back1-page {
             display: flex;
-            align-items: flex-end;
-            justify-content: center;
+            align-items: center;
+            justify-content: flex-start;
             width: 100%;
             min-height: 100vh;
             min-height: 100svh;
@@ -41,8 +41,8 @@
         }
 
         .back1-copy {
-            width: min(100%, 62rem);
-            text-align: center;
+            width: min(42%, 38rem);
+            text-align: left;
         }
 
         .back1-copy h1 {
@@ -51,8 +51,19 @@
         }
 
         .back1-copy p {
-            max-width: 48rem;
-            margin: 0 auto;
+            max-width: 38rem;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .back1-page {
+                align-items: flex-end;
+                padding-bottom: clamp(7rem, 16vh, 12rem);
+            }
+
+            .back1-copy {
+                width: 100%;
+            }
         }
     </style>
 </head>

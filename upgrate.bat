@@ -1,100 +1,111 @@
 
 @echo off
-chcp 65001 >nul
 setlocal
-title MagTech - GitHub 自动推送
+chcp 65001 >nul
+title MagTech GitHub Auto Push
 
+:: Enter project directory
 cd /d "%~dp0"
 
 set "REPO_URL=https://github.com/sondaily/MagTech.git"
 
 echo ========================================
-echo       MagTech GitHub 自动推送工具
+echo       MagTech GitHub Auto Push
 echo ========================================
 echo.
 
-:: 检查 Git 是否安装
+:: Check Git
 git --version >nul 2>&1
-if errorlevel 1 (
-    echo [错误] 未检测到 Git，请先安装 Git。
-    pause
-    exit /b 1
-)
+if errorlevel 1 goto NO_GIT
 
-:: 首次运行：自动初始化 Git 仓库
-if not exist ".git" (
-    echo [提示] 首次运行，正在初始化 Git...
+:: Check or initialize repository
+git rev-parse --is-inside-work-tree >nul 2>&1
+if errorlevel 1 (
+    echo Initializing Git repository...
     git init
     if errorlevel 1 goto ERROR
 )
 
-:: 设置主分支名称
-git branch -M main
-if errorlevel 1 goto ERROR
-
-:: 检查远程仓库
+:: Check remote repository
 git remote get-url origin >nul 2>&1
-
 if errorlevel 1 (
-    echo [提示] 正在绑定 GitHub 仓库...
     git remote add origin "%REPO_URL%"
     if errorlevel 1 goto ERROR
 ) else (
     for /f "delims=" %%U in ('git remote get-url origin') do set "CURRENT_URL=%%U"
-
-    if /i not "%CURRENT_URL%"=="%REPO_URL%" (
-        echo [错误] 当前 origin 指向其他仓库：
-        echo %CURRENT_URL%
-        echo.
-        echo 为避免误操作，本工具不会自动修改远程地址。
-        pause
-        exit /b 1
-    )
+    if /i not "%CURRENT_URL%"=="%REPO_URL%" goto WRONG_REMOTE
 )
 
-echo.
-echo [1/4] 当前修改：
-git status --short
+:: Set branch
+git branch -M main
+if errorlevel 1 goto ERROR
+
+:: Generate timestamp
+for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HH-mm-ss"') do set "TIMESTAMP=%%i"
+
+if not defined TIMESTAMP goto ERROR
+
+set "MESSAGE=Update MagTech website %TIMESTAMP%"
+
+echo Commit message:
+echo %MESSAGE%
 echo.
 
-set /p "MESSAGE=请输入本次更新说明："
-if not defined MESSAGE set "MESSAGE=Update MagTech website"
-
-echo.
-echo [2/4] 添加项目文件...
+:: Add all changes
+echo [1/3] Adding files...
 git add -A
 if errorlevel 1 goto ERROR
 
+:: Check whether there are changes
 git diff --cached --quiet
-if not errorlevel 1 (
-    echo 没有新的修改需要提交。
-    goto PUSH
-)
+if not errorlevel 1 goto NO_CHANGES
 
+:: Commit
 echo.
-echo [3/4] 提交修改...
+echo [2/3] Committing...
 git commit -m "%MESSAGE%"
 if errorlevel 1 goto ERROR
 
+goto PUSH
+
+:NO_CHANGES
+echo.
+echo No new changes to commit.
+goto PUSH
+
+:: Push to GitHub
 :PUSH
 echo.
-echo [4/4] 推送到 GitHub...
+echo [3/3] Pushing to GitHub...
 git push -u origin main
 if errorlevel 1 goto ERROR
 
 echo.
 echo ========================================
-echo              推送成功！
+echo             PUSH SUCCESS
 echo ========================================
-echo 仓库：https://github.com/sondaily/MagTech
+echo Repository: https://github.com/sondaily/MagTech
+echo Commit: %MESSAGE%
 echo.
 pause
 exit /b 0
 
+:NO_GIT
+echo ERROR: Git is not installed.
+goto FAIL
+
+:WRONG_REMOTE
+echo ERROR: Origin points to another repository.
+echo Current remote: %CURRENT_URL%
+echo Expected remote: %REPO_URL%
+goto FAIL
+
 :ERROR
 echo.
-echo [错误] 操作未完成，请检查上方提示。
-echo 如果是首次推送，请确认 GitHub 仓库是否为空，
-echo 以及本地 GitHub 身份验证是否已完成。
+echo ERROR: Operation failed.
+echo Please check the messages above.
+
+:FAIL
+echo.
 pause
 exit /b 1
