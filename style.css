@@ -232,7 +232,7 @@ nav.scrolled {
     min-height: 100vh;
     min-height: 100svh;
     padding: 8rem clamp(1.25rem, 6vw, 5rem) clamp(7rem, 16vh, 12rem);
-    background-image: url("image_1/back.png");
+    background-image: url("image_1/BACK-2.png");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -245,9 +245,11 @@ nav.scrolled {
 
 .home-hero-copy h1 {
     margin-bottom: 0.75rem;
+    color: rgb(247, 247, 247);
 }
 
 .home-hero-copy p {
+    color: azure;
     max-width: 48rem;
     margin: 0 auto;
 }
