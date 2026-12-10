@@ -40,6 +40,8 @@
 
         .color-carousel-viewport {
             width: 100%;
+            height: 100%;
+            overflow: hidden;
             cursor: grab;
             touch-action: pan-y;
             user-select: none;
@@ -50,20 +52,62 @@
             cursor: grabbing;
         }
 
-        .color-carousel-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+        .color-carousel-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.35s ease;
+            will-change: transform;
+        }
+
+        .color-carousel-track.is-no-transition {
+            transition: none;
+        }
+
+        .color-carousel-slide {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            display: flex;
             align-items: center;
-            gap: 0;
+            justify-content: center;
         }
 
         .color-carousel-image {
             display: block;
             width: 100%;
-            height: auto;
-            aspect-ratio: 16 / 9;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
             object-fit: contain;
             pointer-events: none;
+        }
+
+        .color-carousel-dots {
+            position: absolute;
+            bottom: clamp(0.75rem, 2.5vh, 1.5rem);
+            left: 50%;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transform: translateX(-50%);
+        }
+
+        button.color-carousel-dot {
+            width: 0.55rem;
+            height: 0.55rem;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(25, 72, 181, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        button.color-carousel-dot.is-active {
+            background: #1948b5;
+            transform: scale(1.25);
         }
 
         button.color-carousel-control {
@@ -99,11 +143,7 @@
 
         @media (max-width: 640px) {
             .color-carousel-page {
-                padding: 1rem 2.5rem;
-            }
-
-            .color-carousel-grid {
-                gap: 0;
+                padding: 1rem 2.5rem 2.5rem;
             }
 
             button.color-carousel-control {
@@ -119,6 +159,11 @@
             .color-carousel-control--next {
                 right: 0.2rem;
             }
+
+            button.color-carousel-dot {
+                width: 0.45rem;
+                height: 0.45rem;
+            }
         }
     </style>
 </head>
@@ -126,20 +171,18 @@
 <body>
     <main class="color-carousel-page">
         <button class="color-carousel-control color-carousel-control--previous" type="button"
-            aria-label="上一张涂装">‹</button>
+            aria-label="上一张涂装" data-i18n-aria="prevAria">‹</button>
         <div class="color-carousel-viewport" id="color-carousel-viewport" tabindex="0"
-            aria-label="涂装图片轮播，可拖动切换">
-            <div class="color-carousel-grid">
-                <img class="color-carousel-image" src="../image_1/color-1.webp" alt="涂装方案 1" draggable="false">
-                <img class="color-carousel-image" src="../image_1/color-2.webp" alt="涂装方案 2" draggable="false">
-                <img class="color-carousel-image" src="../image_1/color-3.webp" alt="涂装方案 3" draggable="false">
-                <img class="color-carousel-image" src="../image_1/color-4.webp" alt="涂装方案 4" draggable="false">
-            </div>
+            aria-label="涂装图片轮播，可拖动切换" data-i18n-aria="viewportAria">
+            <div class="color-carousel-track" id="color-carousel-track"></div>
         </div>
         <button class="color-carousel-control color-carousel-control--next" type="button"
-            aria-label="下一张涂装">›</button>
+            aria-label="下一张涂装" data-i18n-aria="nextAria">›</button>
+        <div class="color-carousel-dots" id="color-carousel-dots"
+            aria-label="涂装方案页码" data-i18n-aria="dotsAria"></div>
     </main>
 
+    <script src="../experience-i18n.js"></script>
     <script>
         (() => {
             const images = [
@@ -152,56 +195,171 @@
                 '../image_1/color-7.webp'
             ];
             const viewport = document.getElementById('color-carousel-viewport');
-            const imageElements = [...viewport.querySelectorAll('.color-carousel-image')];
+            const track = document.getElementById('color-carousel-track');
+            const dotsContainer = document.getElementById('color-carousel-dots');
             const previousButton = document.querySelector('.color-carousel-control--previous');
             const nextButton = document.querySelector('.color-carousel-control--next');
-            let firstImage = 0;
+            const total = images.length;
+            let trackIndex = 1;
             let dragStartX = null;
+            let dragDistance = 0;
+            const slideImages = [];
+            const dotButtons = [];
 
-            function renderImages() {
-                imageElements.forEach((image, slot) => {
-                    const imageNumber = (firstImage + slot) % images.length;
-                    image.src = images[imageNumber];
-                    image.alt = `涂装方案 ${imageNumber + 1}`;
+            function createSlide(src, index, isClone = false) {
+                const slide = document.createElement('div');
+                slide.className = 'color-carousel-slide';
+                if (isClone) slide.setAttribute('aria-hidden', 'true');
+
+                const img = document.createElement('img');
+                img.className = 'color-carousel-image';
+                img.src = src;
+                img.alt = isClone ? '' : `涂装方案 ${index + 1}`;
+                img.draggable = false;
+                if (!isClone) slideImages.push(img);
+
+                slide.appendChild(img);
+                return slide;
+            }
+
+            function buildCarousel() {
+                const fragment = document.createDocumentFragment();
+                fragment.appendChild(createSlide(images[total - 1], total - 1, true));
+                images.forEach((src, index) => {
+                    fragment.appendChild(createSlide(src, index));
+                });
+                fragment.appendChild(createSlide(images[0], 0, true));
+                track.appendChild(fragment);
+
+                const dotsFragment = document.createDocumentFragment();
+                images.forEach((_, index) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'color-carousel-dot';
+                    dot.setAttribute('aria-label', `切换到涂装方案 ${index + 1}`);
+                    dot.addEventListener('click', () => goToSlide(index));
+                    dotsFragment.appendChild(dot);
+                    dotButtons.push(dot);
+                });
+                dotsContainer.appendChild(dotsFragment);
+            }
+
+            function updateDots() {
+                const activeIndex = (trackIndex - 1 + total) % total;
+                dotButtons.forEach((dot, index) => {
+                    const isActive = index === activeIndex;
+                    dot.classList.toggle('is-active', isActive);
+                    dot.setAttribute('aria-current', isActive ? 'true' : 'false');
                 });
             }
 
-            function moveCarousel(direction) {
-                firstImage = (firstImage + direction + images.length) % images.length;
-                renderImages();
+            function applyTransform(offsetPx = 0, animate = true) {
+                track.classList.toggle('is-no-transition', !animate);
+                track.style.transform = offsetPx
+                    ? `translateX(calc(${-trackIndex * 100}% + ${offsetPx}px))`
+                    : `translateX(${-trackIndex * 100}%)`;
+                if (!animate) {
+                    track.offsetWidth;
+                }
             }
+
+            function normalizeLoopBoundary() {
+                if (trackIndex === 0) {
+                    trackIndex = total;
+                    applyTransform(0, false);
+                } else if (trackIndex === total + 1) {
+                    trackIndex = 1;
+                    applyTransform(0, false);
+                }
+            }
+
+            function goToSlide(index) {
+                normalizeLoopBoundary();
+                trackIndex = index + 1;
+                applyTransform(0, true);
+                updateDots();
+            }
+
+            function moveCarousel(direction) {
+                normalizeLoopBoundary();
+                trackIndex += direction;
+                applyTransform(0, true);
+                updateDots();
+            }
+
+            buildCarousel();
+            applyTransform(0, false);
+            updateDots();
+
+            initExperienceI18n({
+                zh: {
+                    title: '列车涂装轮播',
+                    prevAria: '上一张涂装',
+                    nextAria: '下一张涂装',
+                    viewportAria: '涂装图片轮播，可拖动切换',
+                    dotsAria: '涂装方案页码'
+                },
+                en: {
+                    title: 'Train Livery Carousel',
+                    prevAria: 'Previous livery',
+                    nextAria: 'Next livery',
+                    viewportAria: 'Livery image carousel, drag to switch',
+                    dotsAria: 'Livery slide pagination'
+                }
+            }, (lang) => {
+                const isEn = lang === 'en';
+                slideImages.forEach((img, index) => {
+                    img.alt = isEn ? `Livery ${index + 1}` : `涂装方案 ${index + 1}`;
+                });
+                dotButtons.forEach((dot, index) => {
+                    dot.setAttribute('aria-label', isEn ? `Switch to livery ${index + 1}` : `切换到涂装方案 ${index + 1}`);
+                });
+            });
+
+            track.addEventListener('transitionend', (event) => {
+                if (event.target !== track || event.propertyName !== 'transform') return;
+                normalizeLoopBoundary();
+            });
 
             previousButton.addEventListener('click', () => moveCarousel(-1));
             nextButton.addEventListener('click', () => moveCarousel(1));
 
             viewport.addEventListener('pointerdown', (event) => {
                 if (event.button !== 0) return;
+                normalizeLoopBoundary();
                 dragStartX = event.clientX;
+                dragDistance = 0;
                 viewport.setPointerCapture(event.pointerId);
                 viewport.classList.add('is-dragging');
             });
 
-            viewport.addEventListener('pointerup', (event) => {
+            viewport.addEventListener('pointermove', (event) => {
                 if (dragStartX === null) return;
-                const distance = event.clientX - dragStartX;
+                dragDistance = event.clientX - dragStartX;
+                applyTransform(dragDistance, false);
+            });
+
+            function finishDrag() {
+                if (dragStartX === null) return;
+                const distance = dragDistance;
                 dragStartX = null;
+                dragDistance = 0;
                 viewport.classList.remove('is-dragging');
 
-                if (Math.abs(distance) < 36) return;
+                if (Math.abs(distance) < 36) {
+                    applyTransform(0, true);
+                    return;
+                }
                 moveCarousel(distance < 0 ? 1 : -1);
-            });
+            }
 
-            viewport.addEventListener('pointercancel', () => {
-                dragStartX = null;
-                viewport.classList.remove('is-dragging');
-            });
+            viewport.addEventListener('pointerup', finishDrag);
+            viewport.addEventListener('pointercancel', finishDrag);
 
             viewport.addEventListener('keydown', (event) => {
                 if (event.key === 'ArrowLeft') moveCarousel(-1);
                 if (event.key === 'ArrowRight') moveCarousel(1);
             });
-
-            renderImages();
         })();
     </script>
 </body>

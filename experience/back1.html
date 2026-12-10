@@ -46,11 +46,13 @@
         }
 
         .back1-copy h1 {
+            color: rgb(241, 241, 241);
             margin: 0 0 0.75rem;
             font-size: var(--type-display);
         }
 
         .back1-copy p {
+            color: antiquewhite;
             max-width: 38rem;
             margin: 0;
         }
@@ -71,52 +73,25 @@
 <body>
     <main class="back1-page">
         <div class="back1-copy">
-            <h1 id="back1-title">标题占位文字</h1>
-            <p id="back1-description">正文占位文字</p>
+            <h1 id="back1-title" data-i18n="heading">下一篇章，仍待书写</h1>
+            <p id="back1-description" data-i18n="description">铁路交通的每一次进步，都源于对既有方式的重新思考。今天，我们正在探索下一种可能。</p>
         </div>
     </main>
 
+    <script src="../experience-i18n.js"></script>
     <script>
-        (() => {
-            const copy = {
-                zh: {
-                    title: '标题占位文字',
-                    description: '正文占位文字'
-                },
-                en: {
-                    title: 'Title placeholder',
-                    description: 'Body placeholder text'
-                }
-            };
-            const title = document.getElementById('back1-title');
-            const description = document.getElementById('back1-description');
-            const expectedParentOrigin = document.referrer
-                ? new URL(document.referrer).origin
-                : null;
-
-            function setPageLanguage(lang) {
-                const language = lang === 'en' ? 'en' : 'zh';
-                document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
-                title.textContent = copy[language].title;
-                description.textContent = copy[language].description;
+        initExperienceI18n({
+            zh: {
+                title: '视觉展示',
+                heading: '下一篇章，仍待书写',
+                description: '铁路交通的每一次进步，都源于对既有方式的重新思考。今天，我们正在探索下一种可能。'
+            },
+            en: {
+                title: 'Visual Showcase',
+                heading: 'The Next Chapter Is Yet to Be Written',
+                description: 'Every step forward in rail transit comes from rethinking how things have always been done. Today, we are exploring the next possibility.'
             }
-
-            setPageLanguage(localStorage.getItem('lang') || 'zh');
-
-            window.addEventListener('message', (event) => {
-                if (
-                    event.source !== window.parent
-                    || !expectedParentOrigin
-                    || event.origin !== expectedParentOrigin
-                    || event.data?.type !== 'site:language-change'
-                    || !['zh', 'en'].includes(event.data.lang)
-                ) {
-                    return;
-                }
-
-                setPageLanguage(event.data.lang);
-            });
-        })();
+        });
     </script>
 </body>
 

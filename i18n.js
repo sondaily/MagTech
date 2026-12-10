@@ -1,8 +1,8 @@
 const i18n = {
     zh: {
         meta: {
-            title: "常轨磁悬浮技术 - 开启交通新纪元",
-            description: "基于现有铁轨的磁悬浮技术方案，让交通更高效、更环保、更经济。"
+            title: "重新定义轨道出行",
+            description: "基于现有铁轨的悬浮运行方案，让交通更高效、更环保、更经济。"
         },
         nav: {
             home: "首页",
@@ -12,8 +12,27 @@ const i18n = {
             contact: "联系我们"
         },
         hero: {
-            title: "标题占位文字",
-            description: "正文占位文字"
+            title: "你的时间，由你掌控。你的出行，由你选择",
+            description: "MAGPOD"
+        },
+        sections: {
+            xumuTitle: "磁悬浮列车动态展示",
+            history: "发展历史",
+            chetou: "车头与轨道展示",
+            back1: "列车背景展示",
+            showcase: "3D 模型展示与涂装定制",
+            modelTitle: "change_color.glb 3D 模型展示",
+            panelAria: "模型颜色控制面板",
+            bodyAria: "车身主漆颜色选择",
+            waistlineAria: "车身腰线颜色选择",
+            upTitle: "磁悬浮列车动态展示",
+            move: "列车移动展示",
+            moveTitle: "列车移动序列帧展示",
+            formation: "编组",
+            seat: "座椅展示",
+            seatTitle: "座椅模型展示",
+            explosion: "列车爆炸动画",
+            carousel: "列车涂装轮播"
         },
         contact: {
             title: "联系我们",
@@ -23,7 +42,7 @@ const i18n = {
         },
         customizer: {
             title: "涂装配色控制",
-           
+
             bodyTitle: "车身主漆",
             waistlineTitle: "车身腰线",
             reset: "恢复默认配色"
@@ -37,8 +56,8 @@ const i18n = {
     },
     en: {
         meta: {
-            title: "MegPod - New Era of Transportation",
-            description: "MegPod technology based on existing rails, making transportation more efficient, eco-friendly, and economical."
+            title: "Redefining Rail Mobility",
+            description: "A levitation transit solution built on existing rails—making transportation more efficient, eco-friendly, and economical."
         },
         nav: {
             home: "Home",
@@ -48,18 +67,37 @@ const i18n = {
             contact: "Contact"
         },
         hero: {
-            title: "Title placeholder",
-            description: "Body placeholder text"
+            title: "Your Time. Your Choice.",
+            description: "MAGPOD"
+        },
+        sections: {
+            xumuTitle: "MagLev Train Dynamic Showcase",
+            history: "Development History",
+            chetou: "Train Nose & Track Showcase",
+            back1: "Train Background Showcase",
+            showcase: "3D Model Showcase & Livery Customization",
+            modelTitle: "change_color.glb 3D Model Viewer",
+            panelAria: "Model Color Control Panel",
+            bodyAria: "Body Paint Color Selection",
+            waistlineAria: "Waistline Color Selection",
+            upTitle: "Air-Cushion High-Speed Showcase",
+            move: "Train Motion Showcase",
+            moveTitle: "Train Motion Frame Sequence",
+            formation: "Train Formation",
+            seat: "Seating Showcase",
+            seatTitle: "Seating Model Showcase",
+            explosion: "Train Exploded View Animation",
+            carousel: "Train Livery Carousel"
         },
         contact: {
             title: "Contact Us",
             submit: "Send Message",
-            infoDesc1: "MegPod is a disruptive and extremely flexible innovation applicable to multiple fields.",
+            infoDesc1: "MagPod is a disruptive and highly flexible innovation applicable across multiple fields.",
             business: "Business Inquiries"
         },
         customizer: {
-            title: "Color Customizer",
-            
+            title: "Livery Color Control",
+
             bodyTitle: "Body Paint",
             waistlineTitle: "Waistline",
             reset: "Reset Default Colors"
@@ -75,21 +113,42 @@ const i18n = {
 
 let currentLang = localStorage.getItem("lang") || "zh";
 
+function getTranslationValue(lang, path) {
+    const keys = path.split(".");
+    let value = i18n[lang];
+    keys.forEach((k) => {
+        value = value?.[k];
+    });
+    return value;
+}
+
+function postLanguageToFrame(frame, lang) {
+    if (!frame?.contentWindow) return;
+    try {
+        const frameUrl = new URL(frame.src, window.location.href);
+        if (frameUrl.origin !== window.location.origin) return;
+        const targetOrigin = window.location.origin === "null" ? "*" : window.location.origin;
+        frame.contentWindow.postMessage({ type: "site:language-change", lang }, targetOrigin);
+    } catch {
+        // Ignore invalid or cross-origin frame URLs.
+    }
+}
+
 function setLanguage(lang) {
-    currentLang = lang;
-    localStorage.setItem("lang", lang);
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    currentLang = lang === "en" ? "en" : "zh";
+    localStorage.setItem("lang", currentLang);
+    document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
 
-    document.title = i18n[lang].meta.title;
-    document.querySelector('meta[name="description"]').setAttribute("content", i18n[lang].meta.description);
+    document.title = i18n[currentLang].meta.title;
+    const descriptionMeta = document.querySelector('meta[name="description"]');
+    if (descriptionMeta) {
+        descriptionMeta.setAttribute("content", i18n[currentLang].meta.description);
+    }
 
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-        const keys = el.dataset.i18n.split(".");
-        let text = i18n[lang];
-        keys.forEach(k => text = text?.[k]);
-
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const text = getTranslationValue(currentLang, el.dataset.i18n);
         if (text) {
-            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+            if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
                 el.placeholder = text;
             } else {
                 el.innerHTML = text;
@@ -97,18 +156,46 @@ function setLanguage(lang) {
         }
     });
 
-    document.getElementById("lang-btn").innerText = lang === "zh" ? "EN" : "中文";
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+        const text = getTranslationValue(currentLang, el.dataset.i18nAria);
+        if (text) {
+            el.setAttribute("aria-label", text);
+        }
+    });
+
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+        const text = getTranslationValue(currentLang, el.dataset.i18nTitle);
+        if (text) {
+            el.setAttribute("title", text);
+        }
+    });
+
+    document.getElementById("lang-btn").innerText = currentLang === "zh" ? "EN" : "中文";
 
     const viewerFrame = document.getElementById("model-viewer-frame");
     if (viewerFrame && viewerFrame.contentWindow) {
         viewerFrame.contentWindow.postMessage({ type: "GET_MODEL_STATE" }, "*");
     }
 
-    const back1Frame = document.getElementById("back1-frame");
-    if (back1Frame && back1Frame.contentWindow) {
-        back1Frame.contentWindow.postMessage({ type: "site:language-change", lang }, window.location.origin);
-    }
+    document.querySelectorAll("iframe").forEach((frame) => {
+        postLanguageToFrame(frame, currentLang);
+    });
+
+    window.dispatchEvent(new CustomEvent("site:language-change", { detail: { lang: currentLang } }));
 }
+
+window.addEventListener("message", (event) => {
+    if (event.data?.type !== "site:language-request" || !event.source) return;
+    if (window.location.origin !== "null" && event.origin !== window.location.origin) return;
+    const targetOrigin = window.location.origin === "null" ? "*" : window.location.origin;
+    event.source.postMessage({ type: "site:language-change", lang: currentLang }, targetOrigin);
+});
+
+document.querySelectorAll("iframe").forEach((frame) => {
+    frame.addEventListener("load", () => {
+        postLanguageToFrame(frame, currentLang);
+    });
+});
 
 document.getElementById("lang-btn").addEventListener("click", () => {
     setLanguage(currentLang === "zh" ? "en" : "zh");

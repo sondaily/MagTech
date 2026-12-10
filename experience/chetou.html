@@ -90,6 +90,10 @@
             line-height: 1.6;
         }
 
+        html[lang="en"] h1 {
+            font-size: clamp(1.4rem, 2.2vw, 2.6rem);
+        }
+
         @media (max-width: 768px) {
             body {
                 flex-direction: column-reverse;
@@ -116,13 +120,34 @@
 
 <body>
     <div class="history-image">
-        <img id="guidao-image" src="../image_1/guidao.webp" alt="轨道">
-        <img id="che-image" src="../image_1/che.webp" alt="列车车头">
+        <img id="guidao-image" src="../image_1/guidao.webp" alt="轨道" data-i18n-alt="trackAlt">
+        <img id="che-image" src="../image_1/che.webp" alt="列车车头" data-i18n-alt="trainAlt">
     </div>
-    <section class="history-copy" aria-label="历史介绍">
-        <h1>车头特写</h1>
-        <h2>历史内容占位</h2>
+    <section class="history-copy" aria-label="历史介绍" data-i18n-aria="copyAria">
+        <h1 data-i18n="heading">期待</h1>
+        <h2 data-i18n="subheading">新的突破</h2>
     </section>
+    <script src="../experience-i18n.js"></script>
+    <script>
+        initExperienceI18n({
+            zh: {
+                title: '车头',
+                heading: '期待',
+                subheading: '新的突破',
+                trackAlt: '轨道',
+                trainAlt: '列车车头',
+                copyAria: '车头介绍'
+            },
+            en: {
+                title: 'Train Nose',
+                heading: 'Looking<br>Ahead',
+                subheading: 'A New Breakthrough',
+                trackAlt: 'Rail track',
+                trainAlt: 'Train nose',
+                copyAria: 'Introduction'
+            }
+        });
+    </script>
     <script>
         const trackImage = document.getElementById('guidao-image');
         const trainImage = document.getElementById('che-image');

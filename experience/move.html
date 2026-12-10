@@ -219,21 +219,17 @@
             <!-- 左侧文字 -->
             <div class="text-container">
 
-                <h1>
-                    列车<br>
-                    移动
+                <h1 data-i18n="heading">
+
+                    动态运行姿态
                 </h1>
 
-                <h2>
-                    感受列车平稳行驶<br>
-                    展示动态运行姿态。
+                <h2 data-i18n="text">
+                    感受气垫带来的平稳行驶
+                    。
                 </h2>
 
-                <p class="description">
-                    通过连续序列帧呈现列车移动过程，
-                    展示运行中的车体姿态与动态细节。
-                    
-                </p>
+
 
             </div>
 
@@ -258,7 +254,20 @@
 
     </section>
 
+    <script src="../experience-i18n.js"></script>
+    <script>
+        initExperienceI18n({
+            zh: {
+                heading: '动态运行姿态',
+                text: '感受气垫带来的平稳行驶'
 
+            },
+            en: {
+                heading: 'Dynamic operation posture',
+                text: 'Feel the smooth driving brought by the air cushion'
+            }
+        });
+    </script>
     <script>
 
         /* =========================================

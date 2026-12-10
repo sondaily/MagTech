@@ -33,11 +33,11 @@ if (menuToggle && navLinks) {
 }
 
 const PRESET_COLORS = [
-    { hex: '#0d0d0d', label: '曜石黑 #0d0d0d' },
-    { hex: '#020c47', label: '深海蓝 #020c47' },
-    { hex: '#6a1e3b', label: '酒红 #6a1e3b' },
-    { hex: '#ff8614', label: '活力橙 #ff8614' },
-    { hex: '#f4f1ea', label: '云母白 #f4f1ea' }
+    { hex: '#0d0d0d', labelZh: '曜石黑 #0d0d0d', labelEn: 'Obsidian Black #0d0d0d' },
+    { hex: '#020c47', labelZh: '深海蓝 #020c47', labelEn: 'Deep Sea Blue #020c47' },
+    { hex: '#6a1e3b', labelZh: '酒红 #6a1e3b', labelEn: 'Burgundy #6a1e3b' },
+    { hex: '#ff8614', labelZh: '活力橙 #ff8614', labelEn: 'Vibrant Orange #ff8614' },
+    { hex: '#f4f1ea', labelZh: '云母白 #f4f1ea', labelEn: 'Mica White #f4f1ea' }
 ];
 
 const SELECTION_BINDINGS = [
@@ -89,12 +89,32 @@ function initColorControlPanel() {
         }
     };
 
+    const getColorLabel = (colorItem, lang) => (lang === 'en' ? colorItem.labelEn : colorItem.labelZh);
+
+    const updateSwatchLabels = (lang) => {
+        SELECTION_BINDINGS.forEach(({ selection }) => {
+            const container = document.getElementById(`swatches-${selection}`);
+            if (!container) return;
+            container.querySelectorAll('.color-swatch-btn').forEach((btn, idx) => {
+                const colorItem = PRESET_COLORS[idx];
+                if (!colorItem) return;
+                const label = getColorLabel(colorItem, lang);
+                btn.title = label;
+                btn.setAttribute('aria-label', `${selection} ${label}`);
+            });
+        });
+    };
+
+    const initialLang = localStorage.getItem('lang') || 'zh';
+
     SELECTION_BINDINGS.forEach(({ selection }) => {
         const container = document.getElementById(`swatches-${selection}`);
         if (!container) return;
 
         container.innerHTML = '';
-        PRESET_COLORS.forEach(({ hex, label }) => {
+        PRESET_COLORS.forEach((colorItem) => {
+            const { hex } = colorItem;
+            const label = getColorLabel(colorItem, initialLang);
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'color-swatch-btn';
@@ -111,6 +131,10 @@ function initColorControlPanel() {
             });
             container.appendChild(btn);
         });
+    });
+
+    window.addEventListener('site:language-change', (event) => {
+        updateSwatchLabels(event.detail?.lang || 'zh');
     });
 
     if (resetBtn) {
@@ -156,7 +180,8 @@ function initColorControlPanel() {
             }
         } else if (data.type === 'MODEL_ERROR') {
             if (statusEl) {
-                statusEl.textContent = data.message || 'GLB 模型加载失败';
+                const lang = localStorage.getItem('lang') || 'zh';
+                statusEl.textContent = data.message || (lang === 'en' ? 'Failed to load GLB model' : 'GLB 模型加载失败');
             }
         }
     });
@@ -176,12 +201,14 @@ const contactForm = document.getElementById('contact-form');
 if (contactForm) {
     contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const lang = localStorage.getItem('lang') || 'zh';
+        const isEn = lang === 'en';
         const formData = new FormData(contactForm);
         const submitBtn = contactForm.querySelector('button[type="submit"]');
         const originalBtnText = submitBtn.textContent;
 
         submitBtn.disabled = true;
-        submitBtn.textContent = '发送中...';
+        submitBtn.textContent = isEn ? 'Sending...' : '发送中...';
 
         try {
             const response = await fetch(contactForm.action, {
@@ -193,13 +220,13 @@ if (contactForm) {
             });
 
             if (response.ok) {
-                alert('消息发送成功！');
+                alert(isEn ? 'Message sent successfully!' : '消息发送成功！');
                 contactForm.reset();
             } else {
-                alert('发送失败，请稍后再试。');
+                alert(isEn ? 'Failed to send. Please try again later.' : '发送失败，请稍后再试。');
             }
         } catch (error) {
-            alert('发生错误，请检查网络连接。');
+            alert(isEn ? 'An error occurred. Please check your network connection.' : '发生错误，请检查网络连接。');
         } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = originalBtnText;

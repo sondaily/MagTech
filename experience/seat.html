@@ -45,6 +45,10 @@
             line-height: 1.2;
         }
 
+        html[lang="en"] .seat-copy h1 {
+            font-size: clamp(1.5rem, 2.4vw, 2.8rem);
+        }
+
         .seat-viewer {
             flex: 0 0 80%;
             width: 80%;
@@ -83,14 +87,31 @@
 </head>
 
 <body>
-    <section class="seat-copy" aria-label="座椅介绍">
-        <h1>座椅</h1>
+    <section class="seat-copy" aria-label="座椅介绍" data-i18n-aria="copyAria">
+        <h1 data-i18n="heading">座椅</h1>
     </section>
 
-    <div class="seat-viewer" aria-label="座椅三维模型">
+    <div class="seat-viewer" aria-label="座椅三维模型" data-i18n-aria="viewerAria">
         <iframe src="../three.html?model=./image_1/%E5%BA%A7%E6%A4%85.glb" title="座椅三维模型"
-            allowtransparency="true" loading="lazy"></iframe>
+            data-i18n-title="viewerAria" allowtransparency="true" loading="lazy"></iframe>
     </div>
+    <script src="../experience-i18n.js"></script>
+    <script>
+        initExperienceI18n({
+            zh: {
+                title: '座椅模型展示',
+                heading: '座椅',
+                copyAria: '座椅介绍',
+                viewerAria: '座椅三维模型'
+            },
+            en: {
+                title: 'Seating Model',
+                heading: 'Seating',
+                copyAria: 'Seating introduction',
+                viewerAria: 'Seating 3D model'
+            }
+        });
+    </script>
 </body>
 
 </html>

@@ -76,6 +76,10 @@
             line-height: 1.2;
         }
 
+        html[lang="en"] h1 {
+            font-size: clamp(1.4rem, 2.2vw, 2.6rem);
+        }
+
         h2 {
             margin: 0;
             color: var(--text-secondary);
@@ -158,20 +162,45 @@
 </head>
 
 <body>
-    <section class="formation-copy" aria-label="车辆编组介绍">
-        <h1>车辆编组</h1>
+    <section class="formation-copy" aria-label="车辆编组介绍" data-i18n-aria="copyAria">
+        <h1 data-i18n="heading">车辆编组</h1>
         <div class="formation-status" id="formation-status" role="status" aria-live="polite">
             <span class="formation-status-indicator" id="formation-status-indicator" aria-hidden="true"></span>
-            <span class="formation-status-item" data-label="none">无编组</span>
-            <span class="formation-status-item" data-label="two">两车编组</span>
-            <span class="formation-status-item" data-label="multi">多车编组</span>
+            <span class="formation-status-item" data-label="none" data-i18n="none">无编组</span>
+            <span class="formation-status-item" data-label="two" data-i18n="two">两车编组</span>
+            <span class="formation-status-item" data-label="multi" data-i18n="multi">多车编组</span>
         </div>
     </section>
 
-    <div class="formation-gallery" aria-label="车辆编组序列帧动画">
-        <canvas id="formationCanvas" aria-label="车辆编组动画"></canvas>
+    <div class="formation-gallery" aria-label="车辆编组序列帧动画" data-i18n-aria="galleryAria">
+        <canvas id="formationCanvas" aria-label="车辆编组动画" data-i18n-aria="canvasAria"></canvas>
         <div class="loading-indicator" id="loading" aria-live="polite">LOADING 0%</div>
     </div>
+    <script src="../experience-i18n.js"></script>
+    <script>
+        initExperienceI18n({
+            zh: {
+                title: '车辆编组',
+                heading: '车辆编组',
+                none: '无编组',
+                two: '两车编组',
+                multi: '多车编组',
+                copyAria: '车辆编组介绍',
+                galleryAria: '车辆编组序列帧动画',
+                canvasAria: '车辆编组动画'
+            },
+            en: {
+                title: 'Train Formation',
+                heading: 'Train<br>Formation',
+                none: 'Single Unit',
+                two: '2-Car Coupled',
+                multi: 'Multi-Car',
+                copyAria: 'Train formation introduction',
+                galleryAria: 'Train formation frame sequence',
+                canvasAria: 'Train formation animation'
+            }
+        });
+    </script>
     <script>
         const CONFIG = {
             totalFrames: 101,

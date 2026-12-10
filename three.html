@@ -36,6 +36,13 @@
     }
     </script>
 
+    <script src="experience-i18n.js"></script>
+    <script>
+        initExperienceI18n({
+            zh: { title: '3D 模型透明背景嵌入' },
+            en: { title: '3D Model Viewer' }
+        });
+    </script>
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -244,10 +251,11 @@
             },
             undefined,
             (error) => {
+                const isEn = localStorage.getItem('lang') === 'en';
                 if (window.parent && window.parent !== window) {
                     window.parent.postMessage({
                         type: 'MODEL_ERROR',
-                        message: error?.message || 'GLB 模型加载失败'
+                        message: error?.message || (isEn ? 'Failed to load GLB model' : 'GLB 模型加载失败')
                     }, '*');
                 }
             }
