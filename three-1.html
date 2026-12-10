@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>3D 模型透明背景嵌入</title>
+    <style>
+        /* 核心：确保外层 html 和 body 完全透明且充满容器，超出部分隐藏 */
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: transparent;
+            /* 网页自身背景透过来 */
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.168.0/examples/jsm/"
+      }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+        // 1. 场景与绝对透明渲染器设置
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000000);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setClearColor(0x000000, 0); // 背景完全透明
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+        document.body.appendChild(renderer.domElement);
+
+        // 2. 加载演播室 HDR 环境光（只提供金属反射，不设置 scene.background，保证背景绝对透明）
+        new RGBELoader()
+            .setPath('https://unpkg.com/three@0.168.0/examples/textures/equirectangular/')
+            .load('blouberg_sunrise_2_1k.hdr', (texture) => {
+                texture.mapping = THREE.EquirectangularReflectionMapping;
+                scene.environment = texture;
+            });
+
+        // 3. 多路布光
+        const ambientLight = new THREE.AmbientLight(0xffffff, 2.0);
+        scene.add(ambientLight);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+        keyLight.position.set(300, 500, 300);
+        scene.add(keyLight);
+        const fillLight = new THREE.DirectionalLight(0xffffff, 5.0);
+        fillLight.position.set(-300, 200, -200);
+        scene.add(fillLight);
+
+        // 4. 控制器：仅允许拖拽旋转，禁用缩放和平移
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+
+        // 5. 加载模型与智能杂质清洗
+        const loader = new GLTFLoader();
+        loader.load('./image_1/chenei.glb', (gltf) => {
+            const model = gltf.scene;
+
+            // 开启双面渲染
+            model.traverse((child) => {
+                if (child.isMesh && child.material) {
+                    child.material.side = THREE.DoubleSide;
+                }
+            });
+
+            // 智能过滤 CAD 导出的极远距离杂质点
+            model.updateMatrixWorld(true);
+            const box = new THREE.Box3();
+            model.traverse((child) => {
+                if (child.isMesh) {
+                    const localBox = new THREE.Box3().setFromObject(child);
+                    const size = new THREE.Vector3();
+                    localBox.getSize(size);
+                    if (size.x < 20000 && size.y < 20000 && size.z < 20000) {
+                        box.union(localBox);
+                    }
+                }
+            });
+
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+
+            // 归一化居中
+            model.position.sub(center);
+
+            const maxDim = Math.max(size.x, size.y, size.z);
+            camera.near = maxDim * 0.001;
+            camera.far = maxDim * 100;
+            camera.updateProjectionMatrix();
+
+            camera.position.set(0, 0, maxDim * 0.1);
+            controls.target.set(0, 0, 0);
+            controls.update();
+
+            scene.add(model);
+        });
+
+        // 6. 窗口自适应
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+
+</html>
