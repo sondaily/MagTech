@@ -37,7 +37,7 @@ const i18n = {
         contact: {
             title: "联系我们",
             submit: "发送消息",
-            infoDesc1: "MegPod 是一项极具颠覆性且极其灵活的创新，可应用于多个领域。",
+            infoDesc1: "MagPod 是一项极具颠覆性且极其灵活的创新，可应用于多个领域。",
             business: "业务咨询"
         },
         customizer: {
