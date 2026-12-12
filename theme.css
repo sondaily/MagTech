@@ -2,11 +2,12 @@
     --bg-primary: #FAF2E9;
     --bg-secondary: #F5EBDD;
     --bg-gradient: #FAF2E9;
+
     --surface-panel: transparent;
     --surface-glass: transparent;
 
-    --primary: #1948B5;
-    --primary-gradient: linear-gradient(110deg, #1948B5 0%, #1948B5 100%);
+    --primary: #032b86;
+    --primary-gradient: linear-gradient(110deg, #1948B5 0%, #053199 100%);
     --text-main: #111111;
     --text-secondary: #111111;
     --text-muted: #111111;
