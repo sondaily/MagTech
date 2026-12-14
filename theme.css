@@ -1,4 +1,5 @@
 :root {
+    /* --bg-primary: #d1bba1; */
     --bg-primary: linear-gradient(90deg, #d3d5d8 0%, #8a8e93 33%, #3a3e43 67%, #040507 100%);
     --bg-secondary: #F5EBDD;
     --bg-gradient: #FAF2E9;
@@ -8,7 +9,7 @@
 
     --primary: #032b86;
     --primary-gradient: linear-gradient(110deg, #1948B5 0%, #053199 100%);
-    --text-main:#a7a6a6;
+    --text-main: #a7a6a6;
     --text-secondary: #111111;
     --text-muted: #f7f7f7;
     --text-silver: linear-gradient(135deg, #3d464f 0%, #75818b 52%, #4c565f 100%);
@@ -58,7 +59,7 @@ body#page-top::before {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image: radial-gradient(circle, rgba(17, 17, 17, 0.52) 1px, transparent 1.5px);
+    background-image: radial-gradient(circle, rgba(1, 41, 65, 0.52) 1px, transparent 1.5px);
     background-size: 18px 18px;
     mask-image: linear-gradient(to bottom right, #000 0%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom right, #000 0%, transparent 100%);

@@ -272,6 +272,10 @@
             let scheduled = false;
             const positionContainer = document.querySelector('.page-position-indicator');
             const positionTrain = document.getElementById('page-position-train');
+            const back1Frame = document.getElementById('back1-frame');
+            const back1Origin = back1Frame
+                ? new URL(back1Frame.src, window.location.href).origin
+                : '*';
             const experiences = [...document.querySelectorAll('.train-experience')].map((experience) => {
                 const frame = experience.querySelector('iframe');
                 return {
@@ -312,6 +316,16 @@
                         progress
                     }, frameOrigin);
                 });
+
+                if (back1Frame?.contentWindow) {
+                    const back1Rect = back1Frame.getBoundingClientRect();
+                    const targetOrigin = back1Origin === 'null' ? '*' : back1Origin;
+                    back1Frame.contentWindow.postMessage({
+                        type: 'back1:viewport',
+                        frameTop: back1Rect.top,
+                        viewportHeight: window.innerHeight
+                    }, targetOrigin);
+                }
             }
 
             function scheduleProgressUpdate() {
@@ -320,6 +334,25 @@
                 requestAnimationFrame(() => {
                     updateProgress();
                     scheduled = false;
+                });
+            }
+
+            if (back1Frame) {
+                window.addEventListener('message', (event) => {
+                    if (event.source !== back1Frame.contentWindow || event.data?.type !== 'back1:resize') {
+                        return;
+                    }
+                    const nextHeight = Number(event.data.height);
+                    if (Number.isFinite(nextHeight) && nextHeight > 0) {
+                        back1Frame.style.height = `${Math.ceil(nextHeight)}px`;
+                        scheduleProgressUpdate();
+                    }
+                });
+
+                back1Frame.addEventListener('load', () => {
+                    const targetOrigin = back1Origin === 'null' ? '*' : back1Origin;
+                    back1Frame.contentWindow?.postMessage({ type: 'back1:request-resize' }, targetOrigin);
+                    scheduleProgressUpdate();
                 });
             }
 

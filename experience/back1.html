@@ -12,86 +12,760 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap"
         rel="stylesheet">
     <style>
-        html,
-        body {
+        /* 仅作用于 back1 页面自身的隔离样式 */
+        html.back1-root,
+        html.back1-root body {
             width: 100%;
-            height: 100%;
+            height: auto;
+            min-height: 100%;
             margin: 0;
-            overflow: hidden;
-        }
-
-        body {
-            display: block;
-            min-height: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
             background: transparent;
         }
 
-        .back1-page {
+        html.back1-root.is-standalone body {
+            background: linear-gradient(180deg, #0b0e14 0%, #141923 55%, #0a0d12 100%);
+        }
+
+        .back1-layout {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            position: relative;
+            isolation: isolate;
+        }
+
+        /* =====================================
+           上方容器：多图层视差动画区 (80vh-100vh)
+        ===================================== */
+        .back1-parallax-section {
+            position: relative;
+            width: 100%;
+            height: clamp(540px, 90vh, 980px);
+            height: clamp(540px, 90svh, 980px);
+            padding: clamp(1.5rem, 3.5vh, 3rem) clamp(1rem, 4vw, 3.5rem);
             display: flex;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .back1-stage {
+            position: relative;
             width: 100%;
-            min-height: 100vh;
-            min-height: 100svh;
-            padding: 8rem clamp(1.25rem, 6vw, 5rem) clamp(7rem, 16vh, 12rem);
-            background-image: url("../image_1/back_1.png");
-            background-position: center;
-            background-repeat: no-repeat;
-            background-size: cover;
+            height: 100%;
+
+            overflow: hidden;
+            background: #0b0e14;
+        }
+
+        .back1-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            will-change: transform;
+            transform-origin: center bottom;
+        }
+
+        .back1-layer img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center bottom;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .back1-layer--bg {
+            z-index: 1;
+            transform: translate3d(0, var(--bg-y, 0px), 0) scale(1.06);
+        }
+
+        .back1-layer--mid {
+            z-index: 2;
+            transform: translate3d(var(--mid-x, -32%), var(--mid-y, 0px), 0) scale(1.06);
+        }
+
+        .back1-layer--fg {
+            z-index: 3;
+            transform: translate3d(var(--fg-x, 36%), var(--fg-y, 0px), 0) scale(1.06);
+        }
+
+        .back1-stage-scrim {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(6, 9, 15, 0.56) 0%, rgba(6, 9, 15, 0.14) 36%, rgba(6, 9, 15, 0) 68%),
+                linear-gradient(90deg, rgba(6, 9, 15, 0.58) 0%, rgba(6, 9, 15, 0.18) 48%, rgba(6, 9, 15, 0) 100%);
         }
 
         .back1-copy {
-            width: min(42%, 38rem);
+            position: absolute;
+            top: clamp(1.75rem, 6vh, 4.5rem);
+            left: clamp(1.5rem, 5vw, 4.5rem);
+            z-index: 5;
+            width: min(44%, 36rem);
             text-align: left;
+            will-change: transform;
+            transform: translate3d(0, var(--copy-y, 0px), 0);
         }
 
         .back1-copy h1 {
-            color: rgb(241, 241, 241);
+            color: #f3f5f8;
             margin: 0 0 0.75rem;
-            font-size: var(--type-display);
+            font-size: var(--type-display, clamp(2rem, 3.5vw, 3.5rem));
+            line-height: 1.15;
+            letter-spacing: -0.02em;
         }
 
         .back1-copy p {
-            color: antiquewhite;
-            max-width: 38rem;
+            color: rgba(235, 240, 248, 0.88);
+            max-width: 34rem;
             margin: 0;
+            font-size: var(--type-body, 1rem);
+            line-height: 1.65;
+        }
+
+        /* =====================================
+           下方容器：三列指标卡片区
+        ===================================== */
+        .back1-metrics-section {
+            width: 100%;
+            padding: clamp(2.5rem, 6vh, 4.5rem) clamp(1.25rem, 5vw, 4rem) clamp(3.5rem, 8vh, 6rem);
+        }
+
+        .back1-metrics-grid {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: clamp(1rem, 2.2vw, 2rem);
+        }
+
+        .back1-metric-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.25rem;
+            padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.5rem, 2.5vw, 2.25rem);
+
+            overflow: hidden;
+            opacity: 0;
+            transform: translate3d(0, 24px, 0);
+            transition:
+                opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.35s ease;
+        }
+
+
+
+        .back1-metric-card.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .back1-metric-card.is-visible::before {
+            transform: scaleX(1);
+            opacity: 1;
+        }
+
+
+
+        .back1-metric-card:nth-child(2) {
+            transition-delay: 0.08s;
+        }
+
+        .back1-metric-card:nth-child(3) {
+            transition-delay: 0.16s;
+        }
+
+        .back1-metric-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .back1-metric-label {
+            color: rgba(240, 240, 240);
+            font-size: var(--type-subheading, 1.05rem);
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .back1-metric-index {
+            color: rgba(184, 184, 184);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .back1-metric-value {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            color: #ffffff;
+            line-height: 1.05;
+        }
+
+        .back1-count,
+        .back1-metric-range-sep {
+            font-size: clamp(2.4rem, 4.2vw, 3.6rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+            background: #0064e6;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back1-metric-range-sep {
+            margin: 0 0.05em;
+            font-weight: 600;
+        }
+
+        .back1-metric-unit {
+            color: #fdfeff;
+            font-size: clamp(1rem, 1.4vw, 1.25rem);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .back1-metric-card.is-pulse .back1-metric-value {
+            animation: back1ValuePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes back1ValuePulse {
+            0% {
+                transform: scale(0.94);
+                opacity: 0.65;
+            }
+
+            60% {
+                transform: scale(1.04);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .back1-copy {
+                width: min(76%, 34rem);
+            }
         }
 
         @media (max-width: 768px) {
-            .back1-page {
-                align-items: flex-end;
-                padding-bottom: clamp(7rem, 16vh, 12rem);
+            .back1-parallax-section {
+                height: clamp(480px, 82svh, 760px);
+                padding: 1rem;
             }
 
             .back1-copy {
-                width: 100%;
+                top: 1.5rem;
+                left: 1.25rem;
+                right: 1.25rem;
+                width: auto;
+            }
+
+            .back1-metrics-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .back1-layer--bg,
+            .back1-layer--mid,
+            .back1-layer--fg,
+            .back1-copy {
+                transform: translate3d(0, 0, 0) !important;
+            }
+
+            .back1-metric-card {
+                opacity: 1;
+                transform: none;
+                transition: none;
             }
         }
     </style>
 </head>
 
 <body>
-    <main class="back1-page">
-        <div class="back1-copy">
-            <h1 id="back1-title" data-i18n="heading">下一篇章，仍待书写</h1>
-            <p id="back1-description" data-i18n="description">铁路交通的每一次进步，都源于对既有方式的重新思考。今天，我们正在探索下一种可能。</p>
-        </div>
+    <main class="back1-layout">
+        <!-- 上方容器：视差动画区 -->
+        <section class="back1-parallax-section" aria-label="多图层列车视差展示" data-i18n-aria="parallaxAria">
+            <div class="back1-stage" id="back1-stage">
+                <div class="back1-layer back1-layer--bg" id="back1-layer-bg">
+                    <img src="../image_1/zhantai.png" alt="站台背景" data-i18n-alt="bgAlt">
+                </div>
+                <div class="back1-layer back1-layer--mid" id="back1-layer-mid">
+                    <img src="../image_1/baiche.png" alt="白色磁悬浮列车" data-i18n-alt="midAlt">
+                </div>
+                <div class="back1-layer back1-layer--fg" id="back1-layer-fg">
+                    <img src="../image_1/heiche.png" alt="黑色磁悬浮列车" data-i18n-alt="fgAlt">
+                </div>
+                <div class="back1-stage-scrim" aria-hidden="true"></div>
+
+                <div class="back1-copy" id="back1-copy">
+                    <h1 id="back1-title" data-i18n="heading">下一篇章，仍待书写</h1>
+                    <p id="back1-description" data-i18n="description">铁路交通的每一次进步，都源于对既有方式的重新思考。今天，我们正在探索下一种可能。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 下方容器：三列指标卡片区 -->
+        <section class="back1-metrics-section" id="back1-metrics-section" aria-label="核心运行指标"
+            data-i18n-aria="metricsAria">
+            <div class="back1-metrics-grid" id="back1-metrics-grid">
+                <!-- 第一组：速度 200km/h -->
+                <article class="back1-metric-card">
+                    <div class="back1-metric-header">
+                        <span class="back1-metric-label" data-i18n="metric1Label">速度</span>
+                        <span class="back1-metric-index">01</span>
+                    </div>
+                    <div class="back1-metric-value">
+                        <span class="back1-count" data-count-target="200" data-count-from="0" data-count-decimals="0"
+                            data-count-separator="false" data-count-duration="1400">0</span>
+                        <span class="back1-metric-unit" data-i18n="metric1Unit">km/h</span>
+                    </div>
+                </article>
+
+                <!-- 第二组：乘员 1~6人 -->
+                <article class="back1-metric-card">
+                    <div class="back1-metric-header">
+                        <span class="back1-metric-label" data-i18n="metric2Label">乘员</span>
+                        <span class="back1-metric-index">02</span>
+                    </div>
+                    <div class="back1-metric-value">
+                        <span class="back1-count" data-count-target="1" data-count-from="0" data-count-decimals="0"
+                            data-count-separator="false" data-count-duration="900">0</span>
+                        <span class="back1-metric-range-sep" aria-hidden="true">~</span>
+                        <span class="back1-count" data-count-target="6" data-count-from="0" data-count-decimals="0"
+                            data-count-separator="false" data-count-duration="1250">0</span>
+                        <span class="back1-metric-unit" data-i18n="metric2Unit">人</span>
+                    </div>
+                </article>
+
+                <!-- 第三组：现有轨道 0 改造 -->
+                <article class="back1-metric-card">
+                    <div class="back1-metric-header">
+                        <span class="back1-metric-label" data-i18n="metric3Label">现有轨道</span>
+                        <span class="back1-metric-index">03</span>
+                    </div>
+                    <div class="back1-metric-value">
+                        <span class="back1-count" data-count-target="0" data-count-from="0" data-count-decimals="0"
+                            data-count-separator="false" data-count-duration="1000">0</span>
+                        <span class="back1-metric-unit" data-i18n="metric3Unit">改造</span>
+                    </div>
+                </article>
+            </div>
+        </section>
     </main>
 
     <script src="../experience-i18n.js"></script>
     <script>
+        document.documentElement.classList.add('back1-root');
+        if (window.parent === window) {
+            document.documentElement.classList.add('is-standalone');
+        }
+
         initExperienceI18n({
             zh: {
                 title: '视觉展示',
+                parallaxAria: '多图层列车视差展示',
+                bgAlt: '站台背景',
+                midAlt: '白色磁悬浮列车',
+                fgAlt: '黑色磁悬浮列车',
                 heading: '下一篇章，仍待书写',
-                description: '铁路交通的每一次进步，都源于对既有方式的重新思考。今天，我们正在探索下一种可能。'
+                description: '铁路交通的每一次进步，都源于对既有方式的重新思考。今天，我们正在探索下一种可能。',
+                metricsAria: '核心运行指标',
+                metric1Label: '速度',
+                metric1Unit: 'km/h',
+                metric2Label: '乘员',
+                metric2Unit: '人',
+                metric3Label: '现有轨道',
+                metric3Unit: '改造'
             },
             en: {
                 title: 'Visual Showcase',
+                parallaxAria: 'Multi-layer train parallax showcase',
+                bgAlt: 'Station platform background',
+                midAlt: 'White maglev pod',
+                fgAlt: 'Black maglev pod',
                 heading: 'The Next Chapter Is Yet to Be Written',
-                description: 'Every step forward in rail transit comes from rethinking how things have always been done. Today, we are exploring the next possibility.'
+                description: 'Every step forward in rail transit comes from rethinking how things have always been done. Today, we are exploring the next possibility.',
+                metricsAria: 'Core performance metrics',
+                metric1Label: 'Top Speed',
+                metric1Unit: 'km/h',
+                metric2Label: 'Capacity',
+                metric2Unit: 'Passengers',
+                metric3Label: 'Existing Track',
+                metric3Unit: 'Retrofit'
             }
         });
+    </script>
+    <script>
+        (() => {
+            const isEmbedded = window.parent !== window;
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const expectedParentOrigin = document.referrer
+                ? new URL(document.referrer).origin
+                : null;
+
+            const parallaxSection = document.querySelector('.back1-parallax-section');
+            const bgLayer = document.getElementById('back1-layer-bg');
+            const midLayer = document.getElementById('back1-layer-mid');
+            const fgLayer = document.getElementById('back1-layer-fg');
+            const copyLayer = document.getElementById('back1-copy');
+
+            const metricsGrid = document.getElementById('back1-metrics-grid');
+            const metricCards = Array.from(document.querySelectorAll('.back1-metric-card'));
+            const countElements = Array.from(document.querySelectorAll('.back1-count'));
+
+            /* =====================================
+               可配置参数
+            ===================================== */
+            const CONFIG = {
+                replayCountUp: false, // 设为 true 可在每次重入视口时重播数字动画
+                countThreshold: 0.22,
+                midStartOffsetPercent: -34, // baiche.png 从左侧切入
+                fgStartOffsetPercent: 38    // heiche.png 从右侧切入
+            };
+
+            function clamp(value, min = 0, max = 1) {
+                return Math.max(min, Math.min(max, value));
+            }
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            function easeOutExpo(t) {
+                return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+            }
+
+            /* =====================================
+               数字滚动跳动引擎 (rAF + 格式化)
+            ===================================== */
+            function formatNumber(value, decimals, useSeparator) {
+                const fixed = value.toFixed(decimals);
+                if (!useSeparator) return fixed;
+
+                const parts = fixed.split('.');
+                parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                return parts.join('.');
+            }
+
+            function parseCountConfig(el) {
+                const rawTarget = el.dataset.countTarget ?? '0';
+                const target = Number(rawTarget);
+                const from = Number(el.dataset.countFrom ?? '0');
+                const explicitDecimals = el.dataset.countDecimals;
+                const inferredDecimals = rawTarget.includes('.')
+                    ? rawTarget.split('.')[1].length
+                    : 0;
+                const decimals = explicitDecimals !== undefined
+                    ? Math.max(0, parseInt(explicitDecimals, 10) || 0)
+                    : inferredDecimals;
+                const useSeparator = el.dataset.countSeparator !== 'false';
+                const prefix = el.dataset.countPrefix || '';
+                const suffix = el.dataset.countSuffix || '';
+                const duration = Math.max(200, Number(el.dataset.countDuration ?? '1300') || 1300);
+
+                return {
+                    target: Number.isFinite(target) ? target : 0,
+                    from: Number.isFinite(from) ? from : 0,
+                    decimals,
+                    useSeparator,
+                    prefix,
+                    suffix,
+                    duration
+                };
+            }
+
+            const activeAnimations = new WeakMap();
+            let metricsTriggered = false;
+
+            function renderCountValue(el, config, numericValue) {
+                const formatted = formatNumber(numericValue, config.decimals, config.useSeparator);
+                el.textContent = `${config.prefix}${formatted}${config.suffix}`;
+            }
+
+            function animateCountElement(el) {
+                const prevRaf = activeAnimations.get(el);
+                if (prevRaf) {
+                    cancelAnimationFrame(prevRaf);
+                    activeAnimations.delete(el);
+                }
+
+                const cfg = parseCountConfig(el);
+
+                if (prefersReducedMotion || cfg.from === cfg.target) {
+                    renderCountValue(el, cfg, cfg.target);
+                    return;
+                }
+
+                const startTime = performance.now();
+
+                function step(now) {
+                    const elapsed = now - startTime;
+                    const progress = clamp(elapsed / cfg.duration, 0, 1);
+                    const eased = easeOutExpo(progress);
+                    const current = cfg.from + (cfg.target - cfg.from) * eased;
+
+                    renderCountValue(el, cfg, current);
+
+                    if (progress < 1) {
+                        const rafId = requestAnimationFrame(step);
+                        activeAnimations.set(el, rafId);
+                    } else {
+                        renderCountValue(el, cfg, cfg.target);
+                        activeAnimations.delete(el);
+                    }
+                }
+
+                const rafId = requestAnimationFrame(step);
+                activeAnimations.set(el, rafId);
+            }
+
+            function resetMetrics() {
+                metricsTriggered = false;
+                metricCards.forEach((card) => {
+                    card.classList.remove('is-visible', 'is-pulse');
+                });
+                countElements.forEach((el) => {
+                    const prevRaf = activeAnimations.get(el);
+                    if (prevRaf) {
+                        cancelAnimationFrame(prevRaf);
+                        activeAnimations.delete(el);
+                    }
+                    const cfg = parseCountConfig(el);
+                    renderCountValue(el, cfg, cfg.from);
+                });
+            }
+
+            function triggerMetrics() {
+                if (metricsTriggered) return;
+                metricsTriggered = true;
+
+                metricCards.forEach((card) => {
+                    card.classList.add('is-visible');
+                    card.classList.remove('is-pulse');
+                    void card.offsetWidth;
+                    card.classList.add('is-pulse');
+                });
+
+                countElements.forEach((el) => {
+                    animateCountElement(el);
+                });
+            }
+
+            /* =====================================
+               多图层视差平滑插值 (rAF)
+            ===================================== */
+            let currentArrive = 0;
+            let targetArrive = 0;
+            let currentCenterShift = 0;
+            let targetCenterShift = 0;
+            let parallaxRafId = null;
+            let lastTimestamp = 0;
+
+            function applyParallaxTransform(arrive, centerShift) {
+                if (prefersReducedMotion) return;
+
+                const easedArrive = easeOutCubic(arrive);
+                const midX = CONFIG.midStartOffsetPercent * (1 - easedArrive);
+                const fgX = CONFIG.fgStartOffsetPercent * (1 - easedArrive);
+
+                const bgY = centerShift * 26;
+                const midY = centerShift * 10;
+                const fgY = centerShift * -12;
+                const copyY = centerShift * -18;
+
+                bgLayer.style.setProperty('--bg-y', `${bgY.toFixed(2)}px`);
+                midLayer.style.setProperty('--mid-x', `${midX.toFixed(3)}%`);
+                midLayer.style.setProperty('--mid-y', `${midY.toFixed(2)}px`);
+                fgLayer.style.setProperty('--fg-x', `${fgX.toFixed(3)}%`);
+                fgLayer.style.setProperty('--fg-y', `${fgY.toFixed(2)}px`);
+                copyLayer.style.setProperty('--copy-y', `${copyY.toFixed(2)}px`);
+            }
+
+            function tickParallax(timestamp) {
+                const dt = lastTimestamp ? Math.min(timestamp - lastTimestamp, 50) : 16.67;
+                lastTimestamp = timestamp;
+                const lerpFactor = 1 - Math.exp(-dt / 95);
+
+                currentArrive += (targetArrive - currentArrive) * lerpFactor;
+                currentCenterShift += (targetCenterShift - currentCenterShift) * lerpFactor;
+
+                const doneArrive = Math.abs(targetArrive - currentArrive) < 0.0008;
+                const doneShift = Math.abs(targetCenterShift - currentCenterShift) < 0.0008;
+
+                if (doneArrive && doneShift) {
+                    currentArrive = targetArrive;
+                    currentCenterShift = targetCenterShift;
+                    applyParallaxTransform(currentArrive, currentCenterShift);
+                    parallaxRafId = null;
+                    lastTimestamp = 0;
+                    return;
+                }
+
+                applyParallaxTransform(currentArrive, currentCenterShift);
+                parallaxRafId = requestAnimationFrame(tickParallax);
+            }
+
+            function scheduleParallaxTick() {
+                if (parallaxRafId !== null) return;
+                lastTimestamp = 0;
+                parallaxRafId = requestAnimationFrame(tickParallax);
+            }
+
+            function updateByViewportMetrics(frameTopInParent, parentViewportHeight) {
+                const viewportH = parentViewportHeight > 0 ? parentViewportHeight : window.innerHeight;
+                if (!viewportH) return;
+
+                // 计算视差区在真实视口中的位置
+                const pRect = parallaxSection.getBoundingClientRect();
+                const sectionTop = frameTopInParent + pRect.top;
+                const sectionH = pRect.height || 1;
+
+                // 入场汇合：从底部刚进入视口开始，到容器顶边接近视口顶部偏上(10%)时完成汇合
+                const arriveRaw = (viewportH - sectionTop) / Math.max(1, viewportH * 0.85);
+                targetArrive = clamp(arriveRaw, 0, 1);
+
+                // 居中视差偏移 (-1 ~ +1)，当容器中心与视口中心重合时为 0（严丝合缝）
+                const sectionCenter = sectionTop + sectionH * 0.5;
+                const viewportCenter = viewportH * 0.5;
+                const travelSpan = Math.max(1, (viewportH + sectionH) * 0.5);
+                targetCenterShift = clamp((viewportCenter - sectionCenter) / travelSpan, -1, 1);
+
+                scheduleParallaxTick();
+
+                // 如果处于嵌入模式，根据真实视口位置判断下方指标卡片区是否进入阈值
+                if (isEmbedded && metricsGrid) {
+                    const mRect = metricsGrid.getBoundingClientRect();
+                    const mTop = frameTopInParent + mRect.top;
+                    const mBottom = frameTopInParent + mRect.bottom;
+                    const visiblePx = Math.min(mBottom, viewportH) - Math.max(mTop, 0);
+                    const visibleRatio = mRect.height > 0 ? visiblePx / mRect.height : 0;
+
+                    if (visibleRatio >= CONFIG.countThreshold) {
+                        triggerMetrics();
+                    } else if (CONFIG.replayCountUp && visiblePx <= 0) {
+                        resetMetrics();
+                    }
+                }
+            }
+
+            /* =====================================
+               向父页面上报高度（iframe 自适应）
+            ===================================== */
+            let lastReportedHeight = 0;
+
+            function reportHeightToParent() {
+                if (!isEmbedded) return;
+                const nextHeight = Math.ceil(document.documentElement.scrollHeight);
+                if (!nextHeight || nextHeight === lastReportedHeight) return;
+                lastReportedHeight = nextHeight;
+
+                const targetOrigin = window.location.origin === 'null' ? '*' : window.location.origin;
+                window.parent.postMessage({
+                    type: 'back1:resize',
+                    height: nextHeight
+                }, targetOrigin);
+            }
+
+            if (isEmbedded) {
+                window.addEventListener('message', (event) => {
+                    const originMatches = !expectedParentOrigin
+                        || expectedParentOrigin === 'null'
+                        || event.origin === expectedParentOrigin
+                        || (window.location.origin !== 'null' && event.origin === window.location.origin);
+
+                    if (event.source !== window.parent || !originMatches) return;
+
+                    if (event.data?.type === 'back1:viewport') {
+                        const { frameTop, viewportHeight } = event.data;
+                        if (Number.isFinite(frameTop) && Number.isFinite(viewportHeight)) {
+                            updateByViewportMetrics(frameTop, viewportHeight);
+                        }
+                    } else if (event.data?.type === 'back1:request-resize') {
+                        reportHeightToParent();
+                    }
+                });
+
+                if ('ResizeObserver' in window) {
+                    const ro = new ResizeObserver(reportHeightToParent);
+                    ro.observe(document.body);
+                }
+                window.addEventListener('load', reportHeightToParent);
+                reportHeightToParent();
+            } else {
+                // 独立页面模式：自身滚动监听 + IntersectionObserver
+                let scrollScheduled = false;
+                const onStandaloneScroll = () => {
+                    if (scrollScheduled) return;
+                    scrollScheduled = true;
+                    requestAnimationFrame(() => {
+                        scrollScheduled = false;
+                        updateByViewportMetrics(0, window.innerHeight);
+                    });
+                };
+
+                window.addEventListener('scroll', onStandaloneScroll, { passive: true });
+                window.addEventListener('resize', onStandaloneScroll, { passive: true });
+
+                if ('IntersectionObserver' in window && metricsGrid) {
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                triggerMetrics();
+                                if (!CONFIG.replayCountUp) {
+                                    observer.unobserve(entry.target);
+                                }
+                            } else if (CONFIG.replayCountUp) {
+                                resetMetrics();
+                            }
+                        });
+                    }, { threshold: CONFIG.countThreshold });
+
+                    observer.observe(metricsGrid);
+                } else {
+                    triggerMetrics();
+                }
+
+                // 初始首帧对齐
+                updateByViewportMetrics(0, window.innerHeight);
+            }
+
+            // 初始化数字初始展示
+            countElements.forEach((el) => {
+                const cfg = parseCountConfig(el);
+                renderCountValue(el, cfg, prefersReducedMotion ? cfg.target : cfg.from);
+            });
+
+            if (prefersReducedMotion) {
+                metricCards.forEach((card) => card.classList.add('is-visible'));
+            }
+        })();
     </script>
 </body>
 
