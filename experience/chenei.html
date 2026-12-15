@@ -17,6 +17,7 @@
             margin: 0;
             overflow: hidden;
             background: transparent;
+            touch-action: pan-y;
         }
 
         body {
@@ -62,6 +63,7 @@
             height: 100%;
             border: 0;
             background: transparent;
+            touch-action: pan-y;
         }
 
         @media (max-width: 768px) {
@@ -78,7 +80,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="../style.css?v=20261215-3">
 </head>
 
 <body>
@@ -92,17 +94,21 @@
     <script>
         initExperienceI18n({
             zh: {
-                title: '座椅模型展示',
-                heading: '座椅',
-                copyAria: '座椅介绍',
-                viewerAria: '座椅三维模型'
+                title: '车内空间展示',
+                heading: '车内空间',
+                copyAria: '车内空间介绍',
+                viewerAria: '车内空间三维模型'
             },
             en: {
-                title: 'Seating Model',
-                heading: 'Seating',
-                copyAria: 'Seating introduction',
-                viewerAria: 'Seating 3D model'
+                title: 'Cabin Interior Showcase',
+                heading: 'Cabin Interior',
+                copyAria: 'Cabin interior introduction',
+                viewerAria: 'Cabin interior 3D model'
             }
+        }, (lang) => {
+            const viewerFrame = document.querySelector('.seat-viewer iframe');
+            const targetOrigin = window.location.origin === 'null' ? '*' : window.location.origin;
+            viewerFrame?.contentWindow?.postMessage({ type: 'site:language-change', lang }, targetOrigin);
         });
     </script>
 </body>

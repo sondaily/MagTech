@@ -1,16 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="site-base">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>列车涂装轮播</title>
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="../theme.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap"
-        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css?v=20261215-3">
     <style>
         html,
         body {
@@ -29,13 +24,52 @@
         .color-carousel-page {
             position: relative;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: clamp(1rem, 2.4vh, 1.75rem);
             width: 100%;
             height: 100vh;
             height: 100svh;
             min-height: 320px;
-            padding: clamp(2rem, 5vw, 5rem);
+            padding: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 5vw, 5rem) clamp(2rem, 4.5vh, 3.5rem);
+        }
+
+        .color-carousel-stage {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+        }
+
+        .color-carousel-copy {
+            flex-shrink: 0;
+            width: min(100%, 44rem);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .color-carousel-copy h1 {
+            margin: 0;
+            background: var(--accent-text-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: var(--type-display);
+            line-height: 1.2;
+        }
+
+        .color-carousel-copy p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: var(--type-body);
+            line-height: 1.6;
         }
 
         .color-carousel-viewport {
@@ -143,7 +177,16 @@
 
         @media (max-width: 640px) {
             .color-carousel-page {
-                padding: 1rem 2.5rem 2.5rem;
+                padding: 1rem 1.5rem 2rem;
+                gap: 0.85rem;
+            }
+
+            .color-carousel-copy h1 {
+                font-size: clamp(1.45rem, 6vw, 2rem);
+            }
+
+            .color-carousel-copy p {
+                font-size: 0.9rem;
             }
 
             button.color-carousel-control {
@@ -170,16 +213,22 @@
 
 <body>
     <main class="color-carousel-page">
-        <button class="color-carousel-control color-carousel-control--previous" type="button"
-            aria-label="上一张涂装" data-i18n-aria="prevAria">‹</button>
-        <div class="color-carousel-viewport" id="color-carousel-viewport" tabindex="0"
-            aria-label="涂装图片轮播，可拖动切换" data-i18n-aria="viewportAria">
-            <div class="color-carousel-track" id="color-carousel-track"></div>
+        <div class="color-carousel-stage">
+            <button class="color-carousel-control color-carousel-control--previous" type="button"
+                aria-label="上一张涂装" data-i18n-aria="prevAria">‹</button>
+            <div class="color-carousel-viewport" id="color-carousel-viewport" tabindex="0"
+                aria-label="涂装图片轮播，可拖动切换" data-i18n-aria="viewportAria">
+                <div class="color-carousel-track" id="color-carousel-track"></div>
+            </div>
+            <button class="color-carousel-control color-carousel-control--next" type="button"
+                aria-label="下一张涂装" data-i18n-aria="nextAria">›</button>
+            <div class="color-carousel-dots" id="color-carousel-dots"
+                aria-label="涂装方案页码" data-i18n-aria="dotsAria"></div>
         </div>
-        <button class="color-carousel-control color-carousel-control--next" type="button"
-            aria-label="下一张涂装" data-i18n-aria="nextAria">›</button>
-        <div class="color-carousel-dots" id="color-carousel-dots"
-            aria-label="涂装方案页码" data-i18n-aria="dotsAria"></div>
+        <section class="color-carousel-copy" aria-label="投资与拥有属性介绍" data-i18n-aria="copyAria">
+            <h1 data-i18n="heading">出行，亦是资产</h1>
+            <p data-i18n="description">你可以是乘客，也可以是拥有者。挑选你的专属涂装，自用之外，更可接入网络创造持续回报。</p>
+        </section>
     </main>
 
     <script src="../experience-i18n.js"></script>
@@ -293,18 +342,24 @@
 
             initExperienceI18n({
                 zh: {
-                    title: '列车涂装轮播',
+                    title: '涂装轮播与资产展示',
                     prevAria: '上一张涂装',
                     nextAria: '下一张涂装',
                     viewportAria: '涂装图片轮播，可拖动切换',
-                    dotsAria: '涂装方案页码'
+                    dotsAria: '涂装方案页码',
+                    copyAria: '投资与拥有属性介绍',
+                    heading: '出行，亦是资产',
+                    description: '你可以是乘客，也可以是拥有者。挑选你的专属涂装，自用之外，更可接入网络创造持续回报。'
                 },
                 en: {
-                    title: 'Train Livery Carousel',
+                    title: 'Livery Carousel & Ownership',
                     prevAria: 'Previous livery',
                     nextAria: 'Next livery',
                     viewportAria: 'Livery image carousel, drag to switch',
-                    dotsAria: 'Livery slide pagination'
+                    dotsAria: 'Livery slide pagination',
+                    copyAria: 'Ownership and investment overview',
+                    heading: 'More Than a Ride',
+                    description: 'Be a rider—or an owner. Customize your MagPod for personal travel, or let it earn across the network.'
                 }
             }, (lang) => {
                 const isEn = lang === 'en';

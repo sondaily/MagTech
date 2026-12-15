@@ -158,7 +158,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="../style.css?v=20261215-3">
 </head>
 
 <body>
@@ -166,8 +166,8 @@
         <h1 data-i18n="heading">车辆编组</h1>
         <div class="formation-status" id="formation-status" role="status" aria-live="polite">
             <span class="formation-status-indicator" id="formation-status-indicator" aria-hidden="true"></span>
-            <span class="formation-status-item" data-label="none" data-i18n="none">无编组</span>
-            <span class="formation-status-item" data-label="two" data-i18n="two">两车编组</span>
+            <span class="formation-status-item" data-label="none" data-i18n="none">单车独享</span>
+            <span class="formation-status-item" data-label="two" data-i18n="two">双车联行</span>
             <span class="formation-status-item" data-label="multi" data-i18n="multi">多车编组</span>
         </div>
     </section>
@@ -180,24 +180,24 @@
     <script>
         initExperienceI18n({
             zh: {
-                title: '车辆编组',
-                heading: '车辆编组',
-                none: '无编组',
-                two: '两车编组',
+                title: '按需编组',
+                heading: '按需编组',
+                none: '单车独享',
+                two: '双车联行',
                 multi: '多车编组',
-                copyAria: '车辆编组介绍',
+                copyAria: '按需编组介绍',
                 galleryAria: '车辆编组序列帧动画',
                 canvasAria: '车辆编组动画'
             },
             en: {
-                title: 'Train Formation',
-                heading: 'Train<br>Formation',
-                none: 'Single Unit',
-                two: '2-Car Coupled',
-                multi: 'Multi-Car',
-                copyAria: 'Train formation introduction',
-                galleryAria: 'Train formation frame sequence',
-                canvasAria: 'Train formation animation'
+                title: 'Flexible Coupling',
+                heading: 'Flexible<br>Coupling',
+                none: 'Single Pod',
+                two: '2-Pod Coupled',
+                multi: 'Multi-Pod',
+                copyAria: 'Flexible coupling introduction',
+                galleryAria: 'Train coupling frame sequence',
+                canvasAria: 'Train coupling animation'
             }
         });
     </script>
@@ -314,11 +314,19 @@
             resizeCanvas();
             renderFrame(0);
 
-            for (let start = 1; start < CONFIG.totalFrames; start += CONFIG.batchSize) {
-                const end = Math.min(start + CONFIG.batchSize, CONFIG.totalFrames);
-                await Promise.all(
-                    Array.from({ length: end - start }, (_, offset) => loadImage(start + offset))
-                );
+            const loadOrder = [];
+            const seen = new Set([0]);
+            for (const step of [4, 2, 1]) {
+                for (let i = step; i < CONFIG.totalFrames; i += step) {
+                    if (!seen.has(i)) {
+                        seen.add(i);
+                        loadOrder.push(i);
+                    }
+                }
+            }
+            for (let start = 0; start < loadOrder.length; start += CONFIG.batchSize) {
+                const batch = loadOrder.slice(start, start + CONFIG.batchSize);
+                await Promise.all(batch.map((idx) => loadImage(idx)));
             }
         }
 
@@ -337,8 +345,23 @@
             if (!animationStarted) return false;
 
             const index = Math.max(0, Math.min(CONFIG.totalFrames - 1, Math.round(frame)));
-            const img = images[index];
-            if (!img || !img.complete || !img.naturalWidth) return false;
+            let img = images[index];
+            if (!img || !img.complete || !img.naturalWidth) {
+                img = null;
+                for (let offset = 1; offset < CONFIG.totalFrames; offset++) {
+                    const prev = index - offset >= 0 ? images[index - offset] : null;
+                    if (prev && prev.complete && prev.naturalWidth) {
+                        img = prev;
+                        break;
+                    }
+                    const next = index + offset < CONFIG.totalFrames ? images[index + offset] : null;
+                    if (next && next.complete && next.naturalWidth) {
+                        img = next;
+                        break;
+                    }
+                }
+                if (!img) return false;
+            }
 
             ctx.clearRect(0, 0, canvasWidth, canvasHeight);
             const scale = Math.min(canvasWidth / img.naturalWidth, canvasHeight / img.naturalHeight);

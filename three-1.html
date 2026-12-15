@@ -28,17 +28,26 @@
     <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.168.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.168.0/examples/jsm/"
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
       }
     }
     </script>
 
+    <script src="experience-i18n.js"></script>
+    <script src="touch-orbit-guard.js"></script>
+    <script>
+        initExperienceI18n({
+            zh: { title: '3D 模型透明背景嵌入' },
+            en: { title: '3D Model Viewer' }
+        });
+    </script>
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-        import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+        import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
         // 1. 场景与绝对透明渲染器设置
         const scene = new THREE.Scene();
@@ -46,19 +55,19 @@
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setClearColor(0x000000, 0); // 背景完全透明
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.2;
+        renderer.toneMappingExposure = 1.05;
         document.body.appendChild(renderer.domElement);
 
-        // 2. 加载演播室 HDR 环境光（只提供金属反射，不设置 scene.background，保证背景绝对透明）
-        new RGBELoader()
-            .setPath('https://unpkg.com/three@0.168.0/examples/textures/equirectangular/')
-            .load('blouberg_sunrise_2_1k.hdr', (texture) => {
-                texture.mapping = THREE.EquirectangularReflectionMapping;
-                scene.environment = texture;
-            });
+        // 2. 程序化演播室环境光（零外部 HDR 网络请求，保证背景绝对透明）
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        pmremGenerator.compileEquirectangularShader();
+        const studioEnvRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+        scene.environment = studioEnvRT.texture;
+        scene.environmentIntensity = 0.65;
+        pmremGenerator.dispose();
 
         // 3. 多路布光
         const ambientLight = new THREE.AmbientLight(0xffffff, 2.0);
@@ -75,9 +84,11 @@
         controls.enableDamping = true;
         controls.enableZoom = false;
         controls.enablePan = false;
+        window.initTouchOrbitGuard?.(controls, renderer.domElement);
 
         // 5. 加载模型与智能杂质清洗
         const loader = new GLTFLoader();
+        loader.setMeshoptDecoder(MeshoptDecoder);
         loader.load('./image_1/chenei.glb', (gltf) => {
             const model = gltf.scene;
 

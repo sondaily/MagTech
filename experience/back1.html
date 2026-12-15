@@ -1,16 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="site-base">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>视觉展示</title>
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="../theme.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap"
-        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css?v=20261215-3">
     <style>
         /* 仅作用于 back1 页面自身的隔离样式 */
         html.back1-root,
@@ -197,14 +192,14 @@
         }
 
         .back1-metric-label {
-            color: rgba(240, 240, 240);
+            color: var(--text-secondary);
             font-size: var(--type-subheading, 1.05rem);
             font-weight: 600;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.06em;
         }
 
         .back1-metric-index {
-            color: rgba(184, 184, 184);
+            color: var(--text-muted);
             font-size: 0.82rem;
             font-weight: 700;
             letter-spacing: 0.12em;
@@ -226,7 +221,7 @@
             font-weight: 800;
             letter-spacing: -0.03em;
             font-variant-numeric: tabular-nums;
-            background: #0064e6;
+            background: var(--accent-text-gradient);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -314,19 +309,19 @@
         <section class="back1-parallax-section" aria-label="多图层列车视差展示" data-i18n-aria="parallaxAria">
             <div class="back1-stage" id="back1-stage">
                 <div class="back1-layer back1-layer--bg" id="back1-layer-bg">
-                    <img src="../image_1/zhantai.png" alt="站台背景" data-i18n-alt="bgAlt">
+                    <img src="../image_1/zhantai.webp" alt="站台背景" data-i18n-alt="bgAlt">
                 </div>
                 <div class="back1-layer back1-layer--mid" id="back1-layer-mid">
-                    <img src="../image_1/baiche.png" alt="白色磁悬浮列车" data-i18n-alt="midAlt">
+                    <img src="../image_1/baiche.webp" alt="白色 MagPod 座舱" data-i18n-alt="midAlt">
                 </div>
                 <div class="back1-layer back1-layer--fg" id="back1-layer-fg">
-                    <img src="../image_1/heiche.png" alt="黑色磁悬浮列车" data-i18n-alt="fgAlt">
+                    <img src="../image_1/heiche.webp" alt="黑色 MagPod 座舱" data-i18n-alt="fgAlt">
                 </div>
                 <div class="back1-stage-scrim" aria-hidden="true"></div>
 
                 <div class="back1-copy" id="back1-copy">
-                    <h1 id="back1-title" data-i18n="heading">下一篇章，仍待书写</h1>
-                    <p id="back1-description" data-i18n="description">铁路交通的每一次进步，都源于对既有方式的重新思考。今天，我们正在探索下一种可能。</p>
+                    <h1 id="back1-title" data-i18n="heading">下一篇章，由此开启</h1>
+                    <p id="back1-description" data-i18n="description">不必推倒重建铁路网络。MagPod 直接基于现有铁轨升级，把庞大的公共列车化整为零，变成随叫随到、直达目的地的私密出行座舱。</p>
                 </div>
             </div>
         </section>
@@ -371,8 +366,8 @@
                         <span class="back1-metric-index">03</span>
                     </div>
                     <div class="back1-metric-value">
-                        <span class="back1-count" data-count-target="0" data-count-from="0" data-count-decimals="0"
-                            data-count-separator="false" data-count-duration="1000">0</span>
+                        <span class="back1-count" data-count-target="0" data-count-from="100" data-count-decimals="0"
+                            data-count-separator="false" data-count-duration="1200">100</span>
                         <span class="back1-metric-unit" data-i18n="metric3Unit">改造</span>
                     </div>
                 </article>
@@ -390,34 +385,34 @@
         initExperienceI18n({
             zh: {
                 title: '视觉展示',
-                parallaxAria: '多图层列车视差展示',
+                parallaxAria: 'MagPod 多图层视差展示',
                 bgAlt: '站台背景',
-                midAlt: '白色磁悬浮列车',
-                fgAlt: '黑色磁悬浮列车',
-                heading: '下一篇章，仍待书写',
-                description: '铁路交通的每一次进步，都源于对既有方式的重新思考。今天，我们正在探索下一种可能。',
+                midAlt: '白色 MagPod 座舱',
+                fgAlt: '黑色 MagPod 座舱',
+                heading: '下一篇章，由此开启',
+                description: '不必推倒重建铁路网络。MagPod 直接基于现有铁轨升级，把庞大的公共列车化整为零，变成随叫随到、直达目的地的私密出行座舱。',
                 metricsAria: '核心运行指标',
-                metric1Label: '速度',
+                metric1Label: '设计时速',
                 metric1Unit: 'km/h',
-                metric2Label: '乘员',
+                metric2Label: '私密座舱',
                 metric2Unit: '人',
-                metric3Label: '现有轨道',
-                metric3Unit: '改造'
+                metric3Label: '既有铁轨',
+                metric3Unit: '兼容改造'
             },
             en: {
                 title: 'Visual Showcase',
-                parallaxAria: 'Multi-layer train parallax showcase',
+                parallaxAria: 'MagPod multi-layer parallax showcase',
                 bgAlt: 'Station platform background',
-                midAlt: 'White maglev pod',
-                fgAlt: 'Black maglev pod',
-                heading: 'The Next Chapter Is Yet to Be Written',
-                description: 'Every step forward in rail transit comes from rethinking how things have always been done. Today, we are exploring the next possibility.',
+                midAlt: 'White MagPod vehicle',
+                fgAlt: 'Black MagPod vehicle',
+                heading: 'The Next Chapter of Rail',
+                description: 'No need to rebuild rail infrastructure from scratch. MagPod upgrades existing tracks into an on-demand network of private pods—fast, direct, and ready on your schedule.',
                 metricsAria: 'Core performance metrics',
                 metric1Label: 'Top Speed',
                 metric1Unit: 'km/h',
-                metric2Label: 'Capacity',
+                metric2Label: 'Private Cabin',
                 metric2Unit: 'Passengers',
-                metric3Label: 'Existing Track',
+                metric3Label: 'Existing Rails',
                 metric3Unit: 'Retrofit'
             }
         });
@@ -528,7 +523,7 @@
                 function step(now) {
                     const elapsed = now - startTime;
                     const progress = clamp(elapsed / cfg.duration, 0, 1);
-                    const eased = easeOutExpo(progress);
+                    const eased = easeOutCubic(progress);
                     const current = cfg.from + (cfg.target - cfg.from) * eased;
 
                     renderCountValue(el, cfg, current);
@@ -638,7 +633,7 @@
                 parallaxRafId = requestAnimationFrame(tickParallax);
             }
 
-            function updateByViewportMetrics(frameTopInParent, parentViewportHeight) {
+            function updateByViewportMetrics(frameTopInParent, parentViewportHeight, frameHeightInParent) {
                 const viewportH = parentViewportHeight > 0 ? parentViewportHeight : window.innerHeight;
                 if (!viewportH) return;
 
@@ -659,12 +654,17 @@
 
                 scheduleParallaxTick();
 
-                // 如果处于嵌入模式，根据真实视口位置判断下方指标卡片区是否进入阈值
+                // 如果处于嵌入模式，同时裁剪父视口与 iframe 实际高度，避免未撑开前提前触发
                 if (isEmbedded && metricsGrid) {
                     const mRect = metricsGrid.getBoundingClientRect();
                     const mTop = frameTopInParent + mRect.top;
                     const mBottom = frameTopInParent + mRect.bottom;
-                    const visiblePx = Math.min(mBottom, viewportH) - Math.max(mTop, 0);
+                    const frameBottom = Number.isFinite(frameHeightInParent) && frameHeightInParent > 0
+                        ? frameTopInParent + frameHeightInParent
+                        : viewportH;
+                    const visibleTop = Math.max(mTop, frameTopInParent, 0);
+                    const visibleBottom = Math.min(mBottom, frameBottom, viewportH);
+                    const visiblePx = visibleBottom - visibleTop;
                     const visibleRatio = mRect.height > 0 ? visiblePx / mRect.height : 0;
 
                     if (visibleRatio >= CONFIG.countThreshold) {
@@ -693,6 +693,16 @@
                 }, targetOrigin);
             }
 
+            // 初始化数字初始展示（必须在触发监听注册前完成）
+            countElements.forEach((el) => {
+                const cfg = parseCountConfig(el);
+                renderCountValue(el, cfg, prefersReducedMotion ? cfg.target : cfg.from);
+            });
+
+            if (prefersReducedMotion) {
+                metricCards.forEach((card) => card.classList.add('is-visible'));
+            }
+
             if (isEmbedded) {
                 window.addEventListener('message', (event) => {
                     const originMatches = !expectedParentOrigin
@@ -703,9 +713,9 @@
                     if (event.source !== window.parent || !originMatches) return;
 
                     if (event.data?.type === 'back1:viewport') {
-                        const { frameTop, viewportHeight } = event.data;
+                        const { frameTop, viewportHeight, frameHeight } = event.data;
                         if (Number.isFinite(frameTop) && Number.isFinite(viewportHeight)) {
-                            updateByViewportMetrics(frameTop, viewportHeight);
+                            updateByViewportMetrics(frameTop, viewportHeight, frameHeight);
                         }
                     } else if (event.data?.type === 'back1:request-resize') {
                         reportHeightToParent();
@@ -754,16 +764,6 @@
 
                 // 初始首帧对齐
                 updateByViewportMetrics(0, window.innerHeight);
-            }
-
-            // 初始化数字初始展示
-            countElements.forEach((el) => {
-                const cfg = parseCountConfig(el);
-                renderCountValue(el, cfg, prefersReducedMotion ? cfg.target : cfg.from);
-            });
-
-            if (prefersReducedMotion) {
-                metricCards.forEach((card) => card.classList.add('is-visible'));
             }
         })();
     </script>

@@ -6,10 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>列车移动展示 | 磁创科技</title>
     <!-- 加载与主页面一致的 Noto Sans SC（思源黑体） -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap"
-        rel="stylesheet">
 
     <style>
         /* =========================
@@ -204,7 +200,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="../style.css?v=20261215-3">
 </head>
 
 <body>
@@ -258,13 +254,12 @@
     <script>
         initExperienceI18n({
             zh: {
-                heading: '动态运行姿态',
-                text: '感受气垫带来的平稳行驶'
-
+                heading: '平稳如滑行',
+                text: '多点气垫均匀承托，高速穿行依然安静从容'
             },
             en: {
-                heading: 'Dynamic operation posture',
-                text: 'Feel the smooth driving brought by the air cushion'
+                heading: 'Effortlessly Smooth',
+                text: 'Multi-point air-cushion support delivers a remarkably quiet, steady ride at speed'
             }
         });
     </script>
@@ -463,26 +458,20 @@
 
             renderFrame(0);
 
-            // 第三步：后台分批加载其余图片
-            for (
-                let start = 1;
-                start < CONFIG.totalFrames;
-                start += CONFIG.batchSize
-            ) {
-
-                const end = Math.min(
-                    start + CONFIG.batchSize,
-                    CONFIG.totalFrames
-                );
-
-                const tasks = [];
-
-                for (let i = start; i < end; i++) {
-                    tasks.push(loadImage(i));
+            // 第三步：按交错优先级（步长 4 骨架帧 -> 步长 2 -> 剩余帧）分批加载
+            const loadOrder = [];
+            const seen = new Set([0]);
+            for (const step of [4, 2, 1]) {
+                for (let i = step; i < CONFIG.totalFrames; i += step) {
+                    if (!seen.has(i)) {
+                        seen.add(i);
+                        loadOrder.push(i);
+                    }
                 }
-
-                // 等待当前批次完成，再加载下一批
-                await Promise.all(tasks);
+            }
+            for (let start = 0; start < loadOrder.length; start += CONFIG.batchSize) {
+                const batch = loadOrder.slice(start, start + CONFIG.batchSize);
+                await Promise.all(batch.map((idx) => loadImage(idx)));
             }
 
         }
@@ -543,11 +532,24 @@
                 )
             );
 
-            const img = images[index];
+            let img = images[index];
 
-            // 当前帧尚未加载时保留上一张画面
+            // 当前帧尚未加载时，就近回退到已加载的最近帧，避免滚动停帧
             if (!img || !img.complete || !img.naturalWidth) {
-                return;
+                img = null;
+                for (let offset = 1; offset < CONFIG.totalFrames; offset++) {
+                    const prev = index - offset >= 0 ? images[index - offset] : null;
+                    if (prev && prev.complete && prev.naturalWidth) {
+                        img = prev;
+                        break;
+                    }
+                    const next = index + offset < CONFIG.totalFrames ? images[index + offset] : null;
+                    if (next && next.complete && next.naturalWidth) {
+                        img = next;
+                        break;
+                    }
+                }
+                if (!img) return;
             }
 
             // 清除上一帧，但保留透明背景

@@ -1,76 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="site-base">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>重新定义轨道出行</title>
-    <meta name="description" content="基于现有铁轨的悬浮运行方案，让交通更高效、更环保、更经济。">
-    <link rel="stylesheet" href="style.css">
+    <title>MagPod — 随来随走的轨道出行新方式</title>
+    <meta name="description" content="MagPod 基于现有铁轨与分布式气垫悬浮系统，打造随来随走、私密专属的新一代轨道出行方案。">
+    <link rel="stylesheet" href="style.css?v=20261215-5">
+    <link rel="preload" as="image" href="image_1/BACK-2.webp" fetchpriority="high">
     <link rel="icon" type="image/webp" href="image_1/logo.webp">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap"
-        rel="stylesheet">
-    <style>
-        html,
-        body {
-            height: 100%;
-        }
-
-        body {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        main {
-            flex: 1;
-        }
-
-        #contact {
-            padding: 8rem 0 4rem;
-        }
-
-        #contact .container {
-            opacity: 1;
-            transform: none;
-        }
-
-        footer {
-            margin-top: auto;
-        }
-
-        .page-position-indicator {
-            position: fixed;
-            right: 14px;
-            bottom: 4px;
-            left: 14px;
-            height: clamp(38px, 5.5vh, 52px);
-            z-index: 1100;
-            pointer-events: none;
-        }
-
-        .page-position-train {
-            position: absolute;
-            top: 50%;
-            left: 0;
-            width: clamp(52px, 7vw, 88px);
-            height: auto;
-            object-fit: contain;
-            opacity: 1;
-            transform: translate(0, -50%);
-        }
-
-        @media (max-width: 768px) {
-            .page-position-indicator {
-                right: 10px;
-                bottom: 2px;
-                left: 10px;
-            }
-        }
-    </style>
-    <link rel="stylesheet" href="theme.css">
 </head>
 
 <body id="page-top">
@@ -101,42 +39,42 @@
 
         <section class="home-hero" aria-labelledby="home-hero-title">
             <div class="home-hero-copy">
-                <h1 id="home-hero-title" data-i18n="hero.title">重新定义轨道出行的可能</h1>
-                <p data-i18n="hero.description">我们正在探索一种不同于传统列车的交通方式，让轨道交通拥有更多可能。</p>
+                <h1 id="home-hero-title" data-i18n="hero.title">你的时间，由你掌控。你的出行，由你选择</h1>
+                <p data-i18n="hero.description">MagPod —— 铁轨上的专属座舱。无需等车，随来随走。</p>
             </div>
         </section>
 
-        <!-- 磁悬浮列车序列帧展示区域 -->
+        <!-- MagPod 序幕序列帧展示区域 -->
         <section class="train-experience" id="train-experience-xumu">
-            <iframe id="train-experience-frame-xumu" src="./experience/xumu.html" title="磁悬浮列车动态展示"
+            <iframe id="train-experience-frame-xumu" data-src="./experience/xumu.html" title="MagPod 动态展示"
                 class="experience-frame" loading="lazy" scrolling="no">
             </iframe>
         </section>
 
         <section class="history-experience" aria-label="发展历史">
-            <iframe src="./experience/history.html" title="发展历史" loading="lazy"></iframe>
+            <iframe data-src="./experience/history.html" title="发展历史" loading="lazy"></iframe>
         </section>
 
         <section class="train-experience" id="train-experience-chetou" aria-label="车头与轨道展示">
-            <iframe src="./experience/chetou.html" title="车头与轨道展示" class="experience-frame" loading="lazy"
+            <iframe data-src="./experience/chetou.html" title="车头与轨道展示" class="experience-frame" loading="lazy"
                 scrolling="no"></iframe>
         </section>
 
         <section class="back1-experience" aria-label="列车背景展示">
-            <iframe id="back1-frame" src="./experience/back1.html" title="列车背景展示" loading="lazy"
+            <iframe id="back1-frame" data-src="./experience/back1.html" title="列车背景展示" loading="lazy"
                 scrolling="no"></iframe>
         </section>
 
         <section id="model-showcase" class="viewer-split-section" aria-label="3D 模型展示与涂装定制">
             <div class="viewer-container" id="viewer-container">
-                <iframe id="model-viewer-frame" src="three.html?model=change_color.glb" title="change_color.glb 3D 模型展示"
-                    allowtransparency="true"></iframe>
+                <iframe id="model-viewer-frame" data-src="three.html?model=change_color.glb" title="change_color.glb 3D 模型展示"
+                    allowtransparency="true" loading="lazy"></iframe>
             </div>
 
             <aside class="color-panel-container" id="color-control-panel" aria-label="模型颜色控制面板">
                 <div class="color-panel-inner">
                     <div class="color-panel-header">
-                        <h2 class="color-panel-title" data-i18n="customizer.title">涂装配色控制</h2>
+                        <h2 class="color-panel-title" data-i18n="customizer.title">个性化外观</h2>
 
                     </div>
 
@@ -166,44 +104,44 @@
 
                     <div class="color-panel-actions">
                         <button type="button" class="btn reset-colors-btn" id="reset-colors-btn"
-                            data-i18n="customizer.reset">恢复默认配色</button>
+                            data-i18n="customizer.reset">恢复默认</button>
                     </div>
                 </div>
             </aside>
         </section>
 
-        <!-- 磁气垫列车浮动序列帧展示区域 -->
+        <!-- 分布式气垫悬浮系统序列帧展示区域 -->
         <section class="train-experience" id="train-experience-up">
-            <iframe id="train-experience-frame-up" src="./experience/up.html" title="磁悬浮列车动态展示" class="experience-frame"
-                loading="lazy" scrolling="no">
+            <iframe id="train-experience-frame-up" data-src="./experience/up.html" title="分布式气垫悬浮系统展示"
+                class="experience-frame" loading="lazy" scrolling="no">
             </iframe>
         </section>
 
         <section class="train-experience" id="train-experience-move" aria-label="列车移动展示">
-            <iframe id="train-experience-frame-move" src="./experience/move.html" title="列车移动序列帧展示"
+            <iframe id="train-experience-frame-move" data-src="./experience/move.html" title="列车移动序列帧展示"
                 class="experience-frame" loading="lazy" scrolling="no"></iframe>
         </section>
 
         <section class="train-experience" aria-label="编组">
-            <iframe src="./experience/formation.html" title="编组" class="experience-frame" loading="lazy"
+            <iframe data-src="./experience/formation.html" title="编组" class="experience-frame" loading="lazy"
                 scrolling="no"></iframe>
         </section>
 
         <section class="history-experience" aria-label="座椅展示">
-            <iframe src="./experience/seat.html" title="座椅模型展示" loading="lazy"></iframe>
+            <iframe data-src="./experience/seat.html" title="座椅模型展示" loading="lazy"></iframe>
         </section>
 
         <section class="history-experience" aria-label="chenei展示">
-            <iframe src="./experience/chenei.html" title="车内展示" loading="lazy"></iframe>
+            <iframe data-src="./experience/chenei.html" title="车内展示" loading="lazy"></iframe>
         </section>
 
         <section class="train-experience" id="train-experience-explosion" aria-label="列车爆炸动画">
-            <iframe src="./experience/baozha.html" title="列车爆炸动画" class="experience-frame" loading="lazy"
+            <iframe data-src="./experience/baozha.html" title="列车爆炸动画" class="experience-frame" loading="lazy"
                 scrolling="no"></iframe>
         </section>
 
         <section class="color-carousel-experience" aria-label="列车涂装轮播">
-            <iframe src="./experience/color-carousel.html" title="列车涂装轮播" loading="lazy" scrolling="no"></iframe>
+            <iframe data-src="./experience/color-carousel.html" title="列车涂装轮播" loading="lazy" scrolling="no"></iframe>
         </section>
 
         <section id="contact">
@@ -213,13 +151,16 @@
                     <div class="glass-card contact-form-card">
                         <form action="https://formspree.io/f/xqeeajwp" method="POST" id="contact-form">
                             <div class="form-group">
-                                <input type="text" name="name" placeholder="Name" required>
+                                <input type="text" name="name" placeholder="您的称呼" data-i18n="contact.namePlaceholder"
+                                    required>
                             </div>
                             <div class="form-group">
-                                <input type="email" name="email" placeholder="Email" required>
+                                <input type="email" name="email" placeholder="电子邮箱" data-i18n="contact.emailPlaceholder"
+                                    required>
                             </div>
                             <div class="form-group">
-                                <textarea name="message" rows="4" placeholder="Message" required></textarea>
+                                <textarea name="message" rows="4" placeholder="想了解的内容或建议..."
+                                    data-i18n="contact.messagePlaceholder" required></textarea>
                             </div>
                             <button type="submit" class="btn btn-primary" style="width: 100%;"
                                 data-i18n="contact.submit">发送消息</button>
@@ -227,16 +168,13 @@
                     </div>
 
                     <div class="contact-info">
-                        <p style="font-size: 1.1rem; margin-bottom: 2rem; color: var(--text-muted);"
-                            data-i18n="contact.infoDesc1">
-                            MagPod 是一项极具颠覆性且极其灵活的创新，可应用于多个领域。
+                        <p data-i18n="contact.infoDesc1">
+                            对 MagPod 的未来出行方案感兴趣？无论你是好奇的体验者，还是关注城市轨道创新的伙伴，欢迎随时与我们交流。
                         </p>
                         <div class="contact-details">
                             <div>
-                                <h4 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.7rem; margin-bottom: 0.5rem;"
-                                    data-i18n="contact.business">业务咨询</h4>
-                                <a href="mailto:leizehao2022@outlook.com"
-                                    style="color: var(--primary); text-decoration: none; font-weight: 600;">leizehao2022@outlook.com</a>
+                                <h4 data-i18n="contact.business">业务咨询</h4>
+                                <a href="mailto:leizehao2022@outlook.com">leizehao2022@outlook.com</a>
                             </div>
                         </div>
                     </div>
@@ -245,7 +183,7 @@
         </section>
     </main>
 
-    <footer style="padding: 4rem 0; border-top: 1px solid var(--glass-border);">
+    <footer>
         <div class="container text-center">
             <div class="footer-content" style="justify-content: center; gap: 4rem;">
                 <div class="logo">
@@ -258,7 +196,7 @@
                 </div>
             </div>
             <p data-i18n="footer.copyright" style="margin-top: 3rem; font-size: 0.8rem;">
-                © 2026 magtech. All rights reserved.
+                © 2026 MAGTECH. All rights reserved.
             </p>
         </div>
     </footer>
@@ -273,17 +211,41 @@
             const positionContainer = document.querySelector('.page-position-indicator');
             const positionTrain = document.getElementById('page-position-train');
             const back1Frame = document.getElementById('back1-frame');
-            const back1Origin = back1Frame
-                ? new URL(back1Frame.src, window.location.href).origin
-                : '*';
+            const resolveFrameOrigin = (frame) => {
+                const rawSrc = frame?.dataset?.src || frame?.getAttribute('src');
+                if (!rawSrc) return '*';
+                const origin = new URL(rawSrc, window.location.href).origin;
+                return origin === 'null' ? '*' : origin;
+            };
+            const back1Origin = resolveFrameOrigin(back1Frame);
             const experiences = [...document.querySelectorAll('.train-experience')].map((experience) => {
                 const frame = experience.querySelector('iframe');
                 return {
                     experience,
                     frame,
-                    frameOrigin: new URL(frame.src, window.location.href).origin
+                    frameOrigin: resolveFrameOrigin(frame)
                 };
             });
+
+            // 精准按需加载 iframe：距视口约 1.2 屏时才注入 src，避免多屏资源抢占首屏带宽
+            const lazyFrames = [...document.querySelectorAll('iframe[data-src]')];
+            const activateFrame = (frame) => {
+                const targetSrc = frame.dataset.src;
+                if (!targetSrc || frame.getAttribute('src')) return;
+                frame.setAttribute('src', targetSrc);
+            };
+            if ('IntersectionObserver' in window) {
+                const frameObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        activateFrame(entry.target);
+                        frameObserver.unobserve(entry.target);
+                    });
+                }, { rootMargin: '120% 0px 120% 0px' });
+                lazyFrames.forEach((frame) => frameObserver.observe(frame));
+            } else {
+                lazyFrames.forEach(activateFrame);
+            }
 
             function updatePagePosition() {
                 const pageHeight = Math.max(
@@ -304,6 +266,7 @@
                 updatePagePosition();
 
                 experiences.forEach(({ experience, frame, frameOrigin }) => {
+                    if (!frame.getAttribute('src') || !frame.contentWindow) return;
                     const rect = experience.getBoundingClientRect();
                     const scrollDistance = experience.offsetHeight - window.innerHeight;
                     const scrolled = Math.max(0, Math.min(scrollDistance, -rect.top));
@@ -311,20 +274,20 @@
                     const animationDistance = Math.max(1, scrollDistance - holdDistance);
                     const progress = Math.min(1, scrolled / animationDistance);
 
-                    frame.contentWindow?.postMessage({
+                    frame.contentWindow.postMessage({
                         type: 'train-experience:progress',
                         progress
                     }, frameOrigin);
                 });
 
-                if (back1Frame?.contentWindow) {
+                if (back1Frame?.getAttribute('src') && back1Frame.contentWindow) {
                     const back1Rect = back1Frame.getBoundingClientRect();
-                    const targetOrigin = back1Origin === 'null' ? '*' : back1Origin;
                     back1Frame.contentWindow.postMessage({
                         type: 'back1:viewport',
                         frameTop: back1Rect.top,
+                        frameHeight: back1Rect.height,
                         viewportHeight: window.innerHeight
-                    }, targetOrigin);
+                    }, back1Origin);
                 }
             }
 
