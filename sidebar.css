@@ -1,0 +1,785 @@
+/* ==============================
+   Hero 独立「沉浸叫车」流光球 CTA
+   + 左上角流光球 Hover 横向展开高透明虚拟 Nav
+============================== */
+
+:root {
+    --orb-glass: rgba(255, 255, 255, 0.025);
+    --orb-glass-panel: rgba(10, 14, 24, 0.22);
+    --orb-border: rgba(255, 255, 255, 0.18);
+    --orb-border-hi: rgba(255, 255, 255, 0.34);
+    --orb-ink: rgba(255, 255, 255, 0.95);
+    --orb-ink-2: rgba(255, 255, 255, 0.78);
+    --orb-ink-3: rgba(255, 255, 255, 0.5);
+    --orb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --orb-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==============================
+   Hero 区独立「沉浸叫车」流光球 CTA
+============================== */
+
+.home-hero-actions {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+}
+
+.ride-orb-cta,
+a.ride-orb-cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.52rem 1.55rem 0.52rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    color: #ffffff;
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    transition:
+        transform 0.52s var(--orb-spring),
+        border-color 0.3s ease,
+        box-shadow 0.35s ease,
+        background 0.3s ease;
+    text-decoration: none;
+}
+
+.ride-orb-cta:hover,
+a.ride-orb-cta:hover {
+    color: #ffffff;
+    transform: translateY(-3px) scale(1.035);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.36);
+    box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.ride-orb-cta:active,
+a.ride-orb-cta:active {
+    transform: translateY(0) scale(0.97);
+}
+
+.ride-orb-sphere {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(
+        circle at 30% 24%,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 255, 255, 0.04) 48%,
+        rgba(255, 255, 255, 0.01) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(10px) saturate(130%);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.2),
+        inset 0 1.5px 4px rgba(255, 255, 255, 0.42),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.14);
+    transition: transform 0.55s var(--orb-spring), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.ride-orb-sphere::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    background: conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.22) 0deg,
+        transparent 95deg,
+        rgba(255, 255, 255, 0.08) 195deg,
+        transparent 285deg,
+        rgba(255, 255, 255, 0.22) 360deg
+    );
+    filter: blur(7px);
+    animation: orbSpin 10s linear infinite;
+}
+
+.ride-orb-sphere::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 7px;
+    width: 14px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.36);
+    filter: blur(1.2px);
+    transform: rotate(-22deg);
+}
+
+.ride-orb-cta:hover .ride-orb-sphere {
+    transform: scale(1.1);
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.24),
+        inset 0 2px 5px rgba(255, 255, 255, 0.56),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.ride-orb-icon {
+    position: relative;
+    z-index: 2;
+    width: 18px;
+    height: 18px;
+    color: #ffffff;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+}
+
+.ride-orb-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    line-height: 1.2;
+}
+
+.ride-orb-title {
+    font-size: clamp(0.92rem, 1.05vw, 1.02rem);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+}
+
+.ride-orb-sub {
+    font-size: 0.7rem;
+    color: rgba(210, 228, 255, 0.72);
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+}
+
+.ride-orb-arrow {
+    font-size: 1rem;
+    color: rgba(210, 232, 255, 0.85);
+    margin-left: 0.15rem;
+    transition: transform 0.3s var(--orb-ease), color 0.3s ease;
+}
+
+.ride-orb-cta:hover .ride-orb-arrow {
+    transform: translateX(4px);
+    color: #ffffff;
+}
+
+/* ==============================
+   左上角流光球 · Hover 横向展开高透明虚拟 Nav
+============================== */
+
+.mp-orb-nav {
+    position: fixed;
+    top: 20px;
+    left: 22px;
+    z-index: 1250;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: calc(100vw - 44px);
+    pointer-events: none;
+}
+
+.mp-orb-nav * {
+    box-sizing: border-box;
+}
+
+/* 顶部横向展开胶囊条（收起时即为单颗流光球） */
+.mp-orb-bar {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--orb-glass);
+    border: 1px solid var(--orb-border);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    max-width: calc(100vw - 44px);
+    transform-origin: left center;
+    transition:
+        background 0.32s ease,
+        border-color 0.32s ease,
+        box-shadow 0.32s ease,
+        padding 0.52s var(--orb-spring),
+        transform 0.52s var(--orb-spring);
+}
+
+.mp-orb-nav.is-expanded .mp-orb-bar {
+    padding: 5px 12px 5px 5px;
+    background: rgba(255, 255, 255, 0.055);
+    border-color: var(--orb-border-hi);
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    animation: glassBarSpring 0.56s var(--orb-ease) both;
+}
+
+/* 流光球本身即 MAGTECH Logo */
+.mp-orb-trigger {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.mp-orb-trigger:hover {
+    transform: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.mp-logo-orb {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(
+        circle at 30% 24%,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.035) 48%,
+        rgba(255, 255, 255, 0.01) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(10px) saturate(130%);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.2),
+        inset 0 1.5px 4px rgba(255, 255, 255, 0.42),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.14);
+    transition: transform 0.55s var(--orb-spring), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.mp-orb-nav.is-expanded .mp-logo-orb {
+    transform: scale(1.06);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.24),
+        inset 0 2px 5px rgba(255, 255, 255, 0.56),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.mp-logo-orb::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    background: conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.2) 0deg,
+        transparent 100deg,
+        rgba(255, 255, 255, 0.08) 200deg,
+        transparent 290deg,
+        rgba(255, 255, 255, 0.2) 360deg
+    );
+    filter: blur(7px);
+    animation: orbSpin 10s linear infinite;
+}
+
+.mp-logo-orb::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 7px;
+    width: 14px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.36);
+    filter: blur(1.2px);
+    transform: rotate(-20deg);
+}
+
+.mp-logo-orb img {
+    position: relative;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    opacity: 1 !important;
+    filter: brightness(0) invert(1) drop-shadow(0 0 6px rgba(255, 255, 255, 0.75));
+}
+
+/* 横向滑出的虚拟 Nav 菜单区 */
+.mp-orb-track {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-left: 0;
+    white-space: nowrap;
+    transition:
+        max-width 0.56s var(--orb-spring),
+        opacity 0.28s ease,
+        margin-left 0.48s var(--orb-spring);
+}
+
+.mp-orb-nav.is-expanded .mp-orb-track {
+    max-width: 780px;
+    opacity: 1;
+    margin-left: 10px;
+}
+
+.mp-nav-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    color: var(--orb-ink-2) !important;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    transition:
+        background 0.22s ease,
+        color 0.22s ease,
+        border-color 0.22s ease,
+        transform 0.45s var(--orb-spring);
+}
+
+.mp-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    transform: scale(1.04) !important;
+    box-shadow: none !important;
+}
+
+.mp-nav-btn:active {
+    transform: scale(0.95) !important;
+}
+
+.mp-nav-btn.is-active {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+}
+
+.mp-nav-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.mp-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #5eead4;
+    box-shadow: 0 0 8px #5eead4;
+    flex-shrink: 0;
+}
+
+.mp-v-sep {
+    width: 1px;
+    height: 16px;
+    margin: 0 4px;
+    background: rgba(255, 255, 255, 0.18);
+    flex-shrink: 0;
+}
+
+/* ==============================
+   虚拟 Nav 正下方滑出的高透明毛玻璃副面板
+============================== */
+
+.mp-drop-panel {
+    pointer-events: none;
+    width: min(360px, calc(100vw - 44px));
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-14px) scale(0.95);
+    transform-origin: top left;
+    overflow: hidden;
+    border-radius: 22px;
+    background: var(--orb-glass-panel);
+    border: 1px solid transparent;
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow:
+        0 20px 56px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    transition:
+        max-height 0.52s var(--orb-spring),
+        opacity 0.26s ease,
+        transform 0.52s var(--orb-spring),
+        border-color 0.26s ease;
+    color: var(--orb-ink);
+}
+
+.mp-drop-panel.is-open {
+    pointer-events: auto;
+    max-height: min(560px, calc(100vh - 96px));
+    max-height: min(560px, calc(100svh - 96px));
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    border-color: var(--orb-border);
+    animation: dropSpringIn 0.54s var(--orb-ease) both;
+}
+
+.mp-drop-panel.is-bouncing {
+    animation: dropSpringSwitch 0.44s var(--orb-ease) both;
+}
+
+.mp-drop-inner {
+    padding: 15px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    max-height: min(560px, calc(100vh - 96px));
+    max-height: min(560px, calc(100svh - 96px));
+}
+
+.mp-drop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mp-drop-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.mp-drop-sub {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--orb-ink-2);
+    margin-top: 2px;
+}
+
+.mp-drop-close {
+    width: 26px;
+    height: 26px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: none !important;
+    color: var(--orb-ink-2) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.mp-drop-close:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    color: #ffffff !important;
+    transform: none !important;
+}
+
+.mp-drop-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.mp-drop-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.mp-drop-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+}
+
+.mp-panel-view {
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.mp-panel-view.is-active {
+    display: flex;
+}
+
+/* 章节快速预览卡片 */
+.mp-chapter-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mp-chapter-card {
+    width: 100%;
+    padding: 9px 12px !important;
+    border-radius: 13px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+    color: var(--orb-ink) !important;
+    transition:
+        background 0.22s ease,
+        border-color 0.22s ease,
+        transform 0.46s var(--orb-spring);
+}
+
+.mp-chapter-card:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    transform: translateX(5px) scale(1.018) !important;
+}
+
+.mp-chapter-card:active {
+    transform: translateX(2px) scale(0.98) !important;
+}
+
+.mp-chapter-card.is-current {
+    background: rgba(37, 99, 235, 0.24) !important;
+    border-color: rgba(148, 192, 255, 0.52) !important;
+}
+
+.mp-ch-index {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #93c5fd;
+    font-variant-numeric: tabular-nums;
+    padding-top: 2px;
+    flex-shrink: 0;
+}
+
+.mp-ch-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.mp-ch-title {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 2px;
+}
+
+.mp-ch-desc {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--orb-ink-2);
+    line-height: 1.4;
+}
+
+/* 悬浮快速联系表单 */
+.mp-contact-intro {
+    font-size: 0.76rem;
+    line-height: 1.55;
+    color: var(--orb-ink-2);
+    margin-bottom: 4px;
+}
+
+.mp-quick-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mp-quick-form input,
+.mp-quick-form textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 0.8rem;
+    outline: none;
+    resize: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.mp-quick-form input::placeholder,
+.mp-quick-form textarea::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.mp-quick-form input:focus,
+.mp-quick-form textarea:focus {
+    border-color: rgba(148, 192, 255, 0.6);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.mp-quick-submit {
+    width: 100%;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.88) 0%, rgba(22, 68, 179, 0.92) 100%) !important;
+    border: 1px solid rgba(176, 208, 255, 0.48) !important;
+    color: #ffffff !important;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.mp-quick-mail-box {
+    margin-top: 4px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mp-quick-mail-box span {
+    font-size: 0.68rem;
+    color: var(--orb-ink-3);
+}
+
+.mp-quick-mail-box a {
+    font-size: 0.78rem;
+    color: #93c5fd !important;
+    word-break: break-all;
+}
+
+@keyframes orbSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes glassBarSpring {
+    0% {
+        transform: scale(0.94, 0.96);
+    }
+    52% {
+        transform: scale(1.03, 1.015);
+    }
+    78% {
+        transform: scale(0.992, 0.996);
+    }
+    100% {
+        transform: scale(1, 1);
+    }
+}
+
+@keyframes dropSpringIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.95);
+    }
+    55% {
+        opacity: 1;
+        transform: translateY(4px) scale(1.015);
+    }
+    78% {
+        transform: translateY(-1.5px) scale(0.996);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes dropSpringSwitch {
+    0% {
+        transform: translateY(-4px) scale(0.985);
+    }
+    55% {
+        transform: translateY(3px) scale(1.012);
+    }
+    100% {
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ==============================
+   移动端自适应：点击流光球展开高透明横向/换行胶囊
+============================== */
+
+@media (max-width: 820px) {
+    .mp-orb-nav {
+        top: 14px;
+        left: 14px;
+        max-width: calc(100vw - 28px);
+    }
+
+    .mp-orb-bar {
+        max-width: calc(100vw - 28px);
+    }
+
+    .mp-orb-nav.is-expanded .mp-orb-bar {
+        padding: 5px 8px 5px 5px;
+    }
+
+    .mp-orb-nav.is-expanded .mp-orb-track {
+        max-width: calc(100vw - 92px);
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin-left: 6px;
+        gap: 2px;
+    }
+
+    .mp-orb-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mp-nav-btn {
+        height: 32px;
+        padding: 0 9px !important;
+        font-size: 0.76rem;
+    }
+
+    .mp-drop-panel {
+        width: calc(100vw - 28px);
+    }
+}

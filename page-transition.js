@@ -15,7 +15,7 @@
         const candidates = Array.from(root.querySelectorAll(revealSelector));
         const candidateSet = new Set(candidates);
         const targets = candidates.filter((element) => {
-            if (element.closest('nav, footer, .train-experience, .viewer-container')) return false;
+            if (element.closest('nav, footer, .train-experience, .viewer-container, .mp-orb-nav')) return false;
             const parentTarget = element.parentElement?.closest(revealSelector);
             return !parentTarget || !candidateSet.has(parentTarget);
         });

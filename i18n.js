@@ -13,7 +13,9 @@ const i18n = {
         },
         hero: {
             title: "你的时间，由你掌控。你的出行，由你选择",
-            description: "MagPod —— 铁轨上的专属座舱。无需等车，随来随走。"
+            description: "MagPod —— 铁轨上的专属座舱。无需等车，随来随走。",
+            cta: "沉浸体验手机叫车",
+            ctaSub: "成都 ↔ 重庆 · 随来随走"
         },
         sections: {
             xumuTitle: "MagPod 动态展示",
@@ -70,7 +72,9 @@ const i18n = {
         },
         hero: {
             title: "Your Time. Your Ride. On Your Terms.",
-            description: "MagPod — Your private pod on existing rails. No timetables, ready whenever you are."
+            description: "MagPod — Your private pod on existing rails. No timetables, ready whenever you are.",
+            cta: "Try Mobile Booking",
+            ctaSub: "Chengdu ↔ Chongqing · On Demand"
         },
         sections: {
             xumuTitle: "MagPod Dynamic Showcase",
@@ -174,7 +178,13 @@ function setLanguage(lang) {
         }
     });
 
-    document.getElementById("lang-btn").innerText = currentLang === "zh" ? "EN" : "中文";
+    const langBtnText = document.getElementById("lang-btn-text");
+    const langBtn = document.getElementById("lang-btn");
+    if (langBtnText) {
+        langBtnText.textContent = currentLang === "zh" ? "EN" : "中文";
+    } else if (langBtn) {
+        langBtn.innerText = currentLang === "zh" ? "EN" : "中文";
+    }
 
     const viewerFrame = document.getElementById("model-viewer-frame");
     if (viewerFrame && viewerFrame.contentWindow) {
@@ -201,8 +211,11 @@ document.querySelectorAll("iframe").forEach((frame) => {
     });
 });
 
-document.getElementById("lang-btn").addEventListener("click", () => {
-    setLanguage(currentLang === "zh" ? "en" : "zh");
-});
+const langBtnEl = document.getElementById("lang-btn");
+if (langBtnEl) {
+    langBtnEl.addEventListener("click", () => {
+        setLanguage(currentLang === "zh" ? "en" : "zh");
+    });
+}
 
 setLanguage(currentLang);

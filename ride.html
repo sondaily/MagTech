@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MagPod — 成都 ↔ 重庆沉浸出行</title>
+    <meta name="description" content="极简写实体验用手机呼叫、预约并乘坐 MagPod 往返成都与重庆。">
+    <link rel="icon" type="image/webp" href="image_1/logo.webp">
+    <link rel="preload" as="image" href="image_1/color-2.webp" fetchpriority="high">
+    <link rel="stylesheet" href="ride.css?v=20261216-6">
+</head>
+
+<body>
+    <!-- 极简悬浮顶栏 -->
+    <header class="topbar">
+        <a href="index.html" class="top-link">
+            <span class="top-arrow" aria-hidden="true">←</span>
+            <img src="image_1/logo.webp" alt="MAGTECH" class="top-logo">
+            <span class="top-back-text" data-r="top.back">返回</span>
+        </a>
+
+        <nav class="phase-nav" id="phase-nav" aria-label="行程阶段">
+            <button type="button" class="phase-dot active" data-phase="0">
+                <i></i><span data-r="phases.0">预订</span>
+            </button>
+            <button type="button" class="phase-dot" data-phase="1">
+                <i></i><span data-r="phases.1">迎车</span>
+            </button>
+            <button type="button" class="phase-dot" data-phase="2">
+                <i></i><span data-r="phases.2">旅途</span>
+            </button>
+            <button type="button" class="phase-dot" data-phase="3">
+                <i></i><span data-r="phases.3">抵达</span>
+            </button>
+        </nav>
+
+        <div class="top-actions">
+            <button type="button" class="top-ghost-btn" id="autoplay-btn">
+                <span class="rec-dot" aria-hidden="true"></span>
+                <span id="autoplay-label" data-r="top.demo">演示</span>
+            </button>
+            <button type="button" class="top-ghost-btn" id="lang-btn">EN</button>
+        </div>
+    </header>
+
+    <main class="studio">
+        <!-- 左侧：写实沉浸主视窗 -->
+        <section class="viewport-pane" aria-label="沉浸实景视窗">
+            <div class="viewport-stage">
+
+                <!-- 视窗 A：写实暗调地形与成渝既有走廊地图 -->
+                <div class="scene active" id="scene-map">
+                    <canvas id="map-canvas" class="stage-canvas"></canvas>
+                    <div class="scene-meta-tl">
+                        <span class="meta-eyebrow" id="map-eyebrow" data-r="map.eyebrow">成渝既有铁路走廊</span>
+                        <h2 class="meta-headline" id="map-headline">成都东 — 重庆北</h2>
+                    </div>
+                    <div class="scene-meta-bl" id="map-substatus">308 km · 零候车直达</div>
+                </div>
+
+                <!-- 视窗 B：暗调展厅写实进站 & 地面镜面倒影 -->
+                <div class="scene" id="scene-dock">
+                    <div class="dock-ceiling-light" aria-hidden="true"></div>
+                    <div class="dock-floor-horizon" aria-hidden="true"></div>
+
+                    <div class="scene-meta-tl">
+                        <span class="meta-eyebrow" id="dock-eyebrow">成都东 · 2 号专泊位</span>
+                        <h2 class="meta-headline" id="dock-headline">专属座舱正在平滑进站</h2>
+                    </div>
+
+                    <div class="pod-stage-wrap units-1" id="pod-stage-wrap">
+                        <div class="pod-rig" id="pod-rig">
+                            <div class="pod-floor-glow"></div>
+                            <img class="pod-body-img" id="dock-pod-img" src="image_1/color-2.webp" alt="MagPod">
+                            <img class="pod-reflect-img" id="dock-pod-reflect" src="image_1/color-2.webp" alt="" aria-hidden="true">
+                            <div class="pod-door-pulse" id="pod-door-pulse"></div>
+                        </div>
+                        <div class="pod-rig pod-rig-extra hidden" id="pod-rig-couple">
+                            <div class="pod-floor-glow"></div>
+                            <img class="pod-body-img" id="dock-couple-img" src="image_1/color-2.webp" alt="Coupled MagPod 2">
+                            <img class="pod-reflect-img" id="dock-couple-reflect" src="image_1/color-2.webp" alt="" aria-hidden="true">
+                        </div>
+                        <div class="pod-rig pod-rig-extra hidden" id="pod-rig-triple">
+                            <div class="pod-floor-glow"></div>
+                            <img class="pod-body-img" id="dock-triple-img" src="image_1/color-2.webp" alt="Coupled MagPod 3">
+                            <img class="pod-reflect-img" id="dock-triple-reflect" src="image_1/color-2.webp" alt="" aria-hidden="true">
+                        </div>
+                    </div>
+
+                    <div class="scene-meta-bl" id="dock-substatus">确认专属灯语后，滑动手机解锁车门</div>
+                </div>
+
+                <!-- 视窗 C：分布式气垫起升实景（无缝衔接入巡航） -->
+                <div class="scene" id="scene-lift">
+                    <canvas id="lift-canvas" class="stage-canvas"></canvas>
+                    <div class="scene-meta-tl">
+                        <span class="meta-eyebrow" data-r="lift.eyebrow">分布式气垫悬浮</span>
+                        <h2 class="meta-headline" id="lift-headline">轻盈离轨 · 零钢轮接触</h2>
+                    </div>
+                    <div class="lift-telemetry-line">
+                        <div>
+                            <span data-r="lift.gap">离轨高度</span>
+                            <strong id="hud-gap">0.0 mm</strong>
+                        </div>
+                        <i class="v-sep"></i>
+                        <div>
+                            <span data-r="lift.noise">舱内静谧</span>
+                            <strong id="hud-noise">50 dB</strong>
+                        </div>
+                        <i class="v-sep"></i>
+                        <div>
+                            <span data-r="lift.friction">轨道摩擦</span>
+                            <strong id="hud-friction">0 N</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 视窗 D：电影级写实第一人称全景车窗（景深散景 + 玻璃反光） -->
+                <div class="scene" id="scene-window">
+                    <canvas id="window-canvas" class="stage-canvas"></canvas>
+                    <div class="window-tint" id="window-tint"></div>
+                    <div class="window-ambient" id="window-ambient"></div>
+                    <div class="window-glass-sheen" aria-hidden="true"></div>
+                    <div class="window-vignette" aria-hidden="true"></div>
+
+                    <div class="scene-meta-tl">
+                        <span class="meta-eyebrow" id="win-route-eyebrow">成都东 → 重庆北</span>
+                        <h2 class="meta-headline" id="win-segment-headline">驶离川西平原</h2>
+                    </div>
+
+                    <div class="window-bottom-hud">
+                        <div class="win-speed-readout">
+                            <strong id="win-speed">0</strong>
+                            <span>km/h</span>
+                        </div>
+                        <div class="win-rail-progress">
+                            <div class="win-rail-meta">
+                                <span id="win-node-label">成都东</span>
+                                <span id="win-eta-label">100 min</span>
+                            </div>
+                            <div class="win-rail-bar"><i id="win-rail-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 视窗 E：极简暗调抵达舞台 -->
+                <div class="scene" id="scene-arrive">
+                    <div class="dock-ceiling-light arrive-light" aria-hidden="true"></div>
+                    <div class="dock-floor-horizon" aria-hidden="true"></div>
+
+                    <div class="scene-meta-tl">
+                        <span class="meta-eyebrow" id="arrive-eyebrow" data-r="arrive.eyebrow">已平稳落轨</span>
+                        <h2 class="meta-headline" id="arrive-headline">欢迎抵达重庆北</h2>
+                    </div>
+
+                    <div class="arrive-pod-wrap units-1" id="arrive-pod-wrap">
+                        <div class="pod-rig docked">
+                            <div class="pod-floor-glow"></div>
+                            <img class="pod-body-img" id="arrive-pod-img" src="image_1/color-2.webp" alt="Arrived MagPod">
+                            <img class="pod-reflect-img" id="arrive-pod-reflect" src="image_1/color-2.webp" alt="" aria-hidden="true">
+                        </div>
+                        <div class="pod-rig pod-rig-extra docked hidden" id="arrive-pod-couple">
+                            <div class="pod-floor-glow"></div>
+                            <img class="pod-body-img" id="arrive-couple-img" src="image_1/color-2.webp" alt="Arrived Coupled MagPod 2">
+                            <img class="pod-reflect-img" id="arrive-couple-reflect" src="image_1/color-2.webp" alt="" aria-hidden="true">
+                        </div>
+                        <div class="pod-rig pod-rig-extra docked hidden" id="arrive-pod-triple">
+                            <div class="pod-floor-glow"></div>
+                            <img class="pod-body-img" id="arrive-triple-img" src="image_1/color-2.webp" alt="Arrived Coupled MagPod 3">
+                            <img class="pod-reflect-img" id="arrive-triple-reflect" src="image_1/color-2.webp" alt="" aria-hidden="true">
+                        </div>
+                    </div>
+
+                    <div class="scene-meta-bl" id="arrive-substatus">气垫已柔和卸压 · 专属车门为您开启</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 右侧：极简写实移动终端（移动端自动脱壳为原生全屏 App） -->
+        <section class="handset-pane" aria-label="MagPod 手机交互终端">
+            <div class="handset-frame">
+                <div class="handset-body">
+                    <!-- PC 端状态栏与克制灵动胶囊 -->
+                    <div class="handset-status">
+                        <span class="clock" id="handset-clock">09:41</span>
+                        <div class="island" id="island">
+                            <i class="island-led" id="island-led"></i>
+                            <span id="island-text">MAGPOD</span>
+                        </div>
+                        <span class="net-tag">5G</span>
+                    </div>
+
+                    <div class="handset-screen" id="handset-screen">
+
+                        <!-- 阶段 0：极简预订 -->
+                        <div class="sheet active" id="sheet-0">
+                            <div class="sheet-head">
+                                <span class="sheet-kicker">MAGPOD · CHENGYU</span>
+                                <h1 class="sheet-title" data-r="book.title">行程预订</h1>
+                            </div>
+
+                            <!-- 极简起终点块 -->
+                            <div class="minimal-card route-block">
+                                <div class="station-line">
+                                    <span class="st-marker origin"></span>
+                                    <select id="origin-select" class="clean-select" aria-label="出发站"></select>
+                                    <span class="st-code" id="origin-code">CDU</span>
+                                </div>
+                                <div class="route-sep">
+                                    <button type="button" class="swap-btn" id="swap-btn" aria-label="对调起终点">⇅</button>
+                                </div>
+                                <div class="station-line">
+                                    <span class="st-marker dest"></span>
+                                    <select id="dest-select" class="clean-select" aria-label="到达站"></select>
+                                    <span class="st-code" id="dest-code">CKG</span>
+                                </div>
+                                <div class="route-footnote" id="route-footnote">
+                                    308 km · 约 100 min · 比高铁含候车省 32 min
+                                </div>
+                            </div>
+
+                            <!-- 出发时间：极简一行，选预约才展开 -->
+                            <div class="control-block">
+                                <div class="block-label-row">
+                                    <span class="block-label" data-r="book.timeLabel">出发时间</span>
+                                    <span class="block-val" id="time-hint-text">约 3 分钟进站</span>
+                                </div>
+                                <div class="seg-2" id="time-mode-seg">
+                                    <button type="button" class="seg-btn active" data-mode="now" data-r="book.now">现在出发</button>
+                                    <button type="button" class="seg-btn" data-mode="schedule" data-r="book.schedule">预约时间</button>
+                                </div>
+
+                                <div class="sched-drawer hidden" id="sched-drawer">
+                                    <div class="sched-row" id="sched-days">
+                                        <button type="button" class="pill-btn active" data-day="0" data-r="book.day0">今天</button>
+                                        <button type="button" class="pill-btn" data-day="1" data-r="book.day1">明天</button>
+                                        <button type="button" class="pill-btn" data-day="2" data-r="book.day2">后天</button>
+                                    </div>
+                                    <div class="sched-time-line">
+                                        <div class="quick-times" id="quick-times"></div>
+                                        <input type="time" id="sched-time-input" class="time-input" step="300" aria-label="预约时刻">
+                                    </div>
+                                    <p class="sched-note" id="sched-note">提前 5 分钟滑入专泊位候车</p>
+                                </div>
+                            </div>
+
+                            <!-- 编组与涂装合并为一处紧凑精致选配 -->
+                            <div class="control-block">
+                                <div class="block-label-row">
+                                    <span class="block-label" data-r="book.podSpec">座舱与涂装</span>
+                                    <span class="block-val" id="spec-summary">单舱 · 曜石黑</span>
+                                </div>
+
+                                <div class="seg-3" id="formation-seg">
+                                    <button type="button" class="seg-btn active" data-formation="single">
+                                        <strong data-r="book.f1">单舱</strong><small>1–2人</small>
+                                    </button>
+                                    <button type="button" class="seg-btn" data-formation="dual">
+                                        <strong data-r="book.f2">双舱</strong><small>3–6人</small>
+                                    </button>
+                                    <button type="button" class="seg-btn" data-formation="triple">
+                                        <strong data-r="book.f3">三舱</strong><small>7–10人</small>
+                                    </button>
+                                </div>
+
+                                <div class="livery-row">
+                                    <div class="livery-dots" id="livery-dots"></div>
+                                    <img class="mini-pod-preview" id="book-pod-preview" src="image_1/color-2.webp" alt="MagPod preview">
+                                </div>
+                            </div>
+
+                            <div class="sheet-footer">
+                                <button type="button" class="primary-btn" id="confirm-book-btn">
+                                    <span id="confirm-btn-label">呼叫 MagPod</span>
+                                    <strong id="confirm-btn-price">¥198</strong>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 阶段 1：迎车（调度 → 进站解锁一体化流畅过渡） -->
+                        <div class="sheet" id="sheet-1">
+                            <div class="sheet-head">
+                                <span class="sheet-kicker" id="approach-kicker">ON THE WAY</span>
+                                <h1 class="sheet-title" id="approach-title">专属座舱正在驶来</h1>
+                            </div>
+
+                            <div class="minimal-card pod-card">
+                                <div class="pod-card-top">
+                                    <div>
+                                        <strong class="pod-plate" id="approach-plate">MP-CD07</strong>
+                                        <span class="pod-desc" id="approach-desc">单舱 · 曜石黑</span>
+                                    </div>
+                                    <span class="status-pill" id="approach-eta">3 min</span>
+                                </div>
+                                <img class="pod-card-img" id="approach-pod-img" src="image_1/color-2.webp" alt="MagPod">
+                                <div class="pod-card-foot">
+                                    <span id="approach-bay">成都东 · 2 号专泊位</span>
+                                    <span id="approach-dist">2.4 km</span>
+                                </div>
+                            </div>
+
+                            <!-- 调度中显示进度条与跳过；进站后无缝切换为滑动解锁 -->
+                            <div class="approach-progress-box" id="approach-progress-box">
+                                <p class="approach-copy" id="approach-copy">正沿既有铁轨平滑驶向您的专属泊位…</p>
+                                <div class="thin-bar"><i id="approach-bar-fill"></i></div>
+                                <button type="button" class="ghost-action-btn" id="skip-to-dock-btn" data-r="approach.skip">
+                                    直接进站 →
+                                </button>
+                            </div>
+
+                            <div class="unlock-box hidden" id="unlock-box">
+                                <p class="approach-copy" id="dock-copy">专属座舱已停稳，请确认迎宾灯语后解锁登车。</p>
+                                <div class="slider-track" id="slider-track">
+                                    <div class="slider-fill" id="slider-fill"></div>
+                                    <span class="slider-hint" id="slider-hint" data-r="approach.slide">滑动解锁车门</span>
+                                    <button type="button" class="slider-knob" id="slider-knob" aria-label="滑动解锁车门">→</button>
+                                </div>
+                                <button type="button" class="text-link-btn" id="tap-unlock-btn" data-r="approach.tap">
+                                    或轻点直接解锁
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 阶段 2：起升 & 成渝座舱控台 -->
+                        <div class="sheet" id="sheet-2">
+                            <div class="sheet-head">
+                                <span class="sheet-kicker" id="ride-kicker">PRIVATE CABIN</span>
+                                <h1 class="sheet-title" id="ride-title">气垫起升中</h1>
+                            </div>
+
+                            <!-- 前 3.5 秒极简起升提示 -->
+                            <div class="lift-panel" id="lift-panel">
+                                <div class="minimal-card lift-card">
+                                    <div class="lift-big-row">
+                                        <span data-r="lift.gap">离轨高度</span>
+                                        <strong id="app-gap">0.0 mm</strong>
+                                    </div>
+                                    <div class="thin-bar"><i id="app-lift-fill"></i></div>
+                                    <p class="lift-note" id="app-lift-note" data-r="lift.note">
+                                        分布式气垫均匀充气，离轨 4.8 mm 后自动平稳发车。
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- 巡航后极简座舱中控 -->
+                            <div class="cabin-panel hidden" id="cabin-panel">
+                                <div class="minimal-card cabin-trip-card">
+                                    <div class="trip-row">
+                                        <strong id="cabin-seg-name">驶离成都东</strong>
+                                        <span id="cabin-remain">100 min · 308 km</span>
+                                    </div>
+                                    <div class="thin-bar"><i id="cabin-bar-fill"></i></div>
+                                </div>
+
+                                <!-- 隐私玻璃 -->
+                                <div class="minimal-card cabin-ctrl-card">
+                                    <div class="ctrl-row">
+                                        <span data-r="cabin.tint">隐私车窗雾化</span>
+                                        <strong id="tint-readout">8%</strong>
+                                    </div>
+                                    <input type="range" id="tint-range" class="clean-range" min="0" max="82" value="8">
+                                </div>
+
+                                <!-- 窗景天色 + 氛围灯 + 恒温 -->
+                                <div class="minimal-card cabin-ctrl-card">
+                                    <div class="ctrl-row">
+                                        <span data-r="cabin.sky">沿途天色</span>
+                                        <div class="inline-seg" id="sky-seg">
+                                            <button type="button" class="inline-seg-btn active" data-sky="dusk" data-r="cabin.dusk">黄昏</button>
+                                            <button type="button" class="inline-seg-btn" data-sky="night" data-r="cabin.night">深夜</button>
+                                            <button type="button" class="inline-seg-btn" data-sky="dawn" data-r="cabin.dawn">清晨</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="ctrl-sep"></div>
+
+                                    <div class="ctrl-row">
+                                        <span data-r="cabin.ambient">氛围光</span>
+                                        <div class="amb-dots" id="amb-dots">
+                                            <button type="button" class="amb-dot active" data-amb="ice" style="--c:#93c5fd" aria-label="冰蓝"></button>
+                                            <button type="button" class="amb-dot" data-amb="amber" style="--c:#fbbf77" aria-label="暖琥珀"></button>
+                                            <button type="button" class="amb-dot" data-amb="mist" style="--c:#e2e8f0" aria-label="月白"></button>
+                                            <button type="button" class="amb-dot" data-amb="off" style="--c:#2b313d" aria-label="暗夜"></button>
+                                        </div>
+                                    </div>
+
+                                    <div class="ctrl-sep"></div>
+
+                                    <div class="ctrl-row">
+                                        <span data-r="cabin.temp">恒温座舱</span>
+                                        <div class="stepper">
+                                            <button type="button" id="temp-minus" aria-label="降温">−</button>
+                                            <strong id="temp-readout">22°C</strong>
+                                            <button type="button" id="temp-plus" aria-label="升温">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="sheet-footer">
+                                    <button type="button" class="ghost-action-btn" id="arrive-now-btn" data-r="cabin.arriveNow">
+                                        提前抵达终点 →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 阶段 3：极简黑金/钛灰电子登机纪念卡 -->
+                        <div class="sheet" id="sheet-3">
+                            <div class="sheet-head">
+                                <span class="sheet-kicker" data-r="arrive.kicker">ARRIVED</span>
+                                <h1 class="sheet-title" data-r="arrive.title">行程已完成</h1>
+                            </div>
+
+                            <div class="wallet-pass">
+                                <div class="wp-route">
+                                    <div>
+                                        <span class="wp-code" id="wp-origin-code">CDU</span>
+                                        <small id="wp-origin-name">成都东</small>
+                                    </div>
+                                    <div class="wp-mid">
+                                        <span id="wp-pod">MP-CD07</span>
+                                        <i></i>
+                                    </div>
+                                    <div class="right">
+                                        <span class="wp-code" id="wp-dest-code">CKG</span>
+                                        <small id="wp-dest-name">重庆北</small>
+                                    </div>
+                                </div>
+
+                                <div class="wp-time-strip">
+                                    <span id="wp-mode">现在出发</span>
+                                    <strong id="wp-window">09:44 → 11:24</strong>
+                                </div>
+
+                                <img class="wp-img" id="wp-pod-img" src="image_1/color-2.webp" alt="MagPod">
+
+                                <div class="wp-grid">
+                                    <div>
+                                        <span data-r="arrive.dist">悬浮里程</span>
+                                        <strong id="wp-dist">308 km</strong>
+                                    </div>
+                                    <div>
+                                        <span data-r="arrive.dur">实际耗时</span>
+                                        <strong id="wp-dur">100 min</strong>
+                                    </div>
+                                    <div>
+                                        <span data-r="arrive.spec">座舱规格</span>
+                                        <strong id="wp-spec">单舱</strong>
+                                    </div>
+                                    <div>
+                                        <span data-r="arrive.fare">无感结算</span>
+                                        <strong id="wp-fare">¥198</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sheet-footer">
+                                <button type="button" class="primary-btn center" id="return-btn">
+                                    <span id="return-btn-label">预订返程</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="home-pill" aria-hidden="true"><span></span></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="ride.js?v=20261216-7"></script>
+</body>
+
+</html>

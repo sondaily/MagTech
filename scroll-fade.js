@@ -18,7 +18,7 @@
         const targetSet = new Set(targets);
 
         targets.forEach((element) => {
-            if (element.closest('nav, footer, .page-position-indicator')) return;
+            if (element.closest('nav, footer, .page-position-indicator, .mp-orb-nav')) return;
 
             // Avoid multiplying opacity when semantic text elements are nested.
             if (element.parentElement?.closest(fadeTargets) &&

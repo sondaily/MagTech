@@ -57,7 +57,9 @@ MagPod is an on-demand rail mobility solution built on existing railway tracks a
 MagTech/
 ├── index.html                  # 主站入口与滚动调度器
 ├── style.css                   # 全站统一合并样式表（含主站作用域隔离）
-├── script.js                   # 导航栏、3D 配色控制面板交互逻辑
+├── sidebar.css / sidebar.js    # 左上角玻璃流光球虚拟导航、悬浮副面板与 Hero 流光球
+├── ride.html / ride.css / ride.js # 成渝沉浸式手机叫车与座舱乘坐体验页
+├── script.js                   # 3D 配色控制面板与锚点平滑滚动逻辑
 ├── i18n.js                     # 主站中英双语词典与跨 iframe 同步
 ├── experience-i18n.js          # 子页通用双语监听模块
 ├── touch-orbit-guard.js        # 移动端 3D 模型旋转/页面滚动防冲突守卫

@@ -6,8 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MagPod — 随来随走的轨道出行新方式</title>
     <meta name="description" content="MagPod 基于现有铁轨与分布式气垫悬浮系统，打造随来随走、私密专属的新一代轨道出行方案。">
-    <link rel="stylesheet" href="style.css?v=20261215-5">
+    <link rel="stylesheet" href="style.css?v=20261216-2">
+    <link rel="stylesheet" href="sidebar.css?v=20261216-8">
     <link rel="preload" as="image" href="image_1/BACK-2.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="image_1/logo.webp">
     <link rel="icon" type="image/webp" href="image_1/logo.webp">
 </head>
 
@@ -16,31 +18,101 @@
         <img id="page-position-train" class="page-position-train" src="image_1/che1_0000.webp" alt="">
     </div>
 
-    <nav id="navbar">
-        <div class="container nav-content">
-            <div class="logo">
-                <img src="image_1/logo.webp" alt="MAGTECH Logo">
-            </div>
-            <div class="nav-links" id="nav-links">
-                <a href="#contact" data-i18n="nav.contact">联系我们</a>
-            </div>
-            <div class="menu-toggle" id="menu-toggle">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-            <div class="lang-switch">
-                <button id="lang-btn">EN</button>
+    <!-- 左上角流光球：Hover 横向展开为高透明虚拟 Nav -->
+    <div class="mp-orb-nav" id="mp-orb-nav" aria-label="主导航">
+        <div class="mp-orb-bar" id="mp-orb-bar">
+            <button type="button" class="mp-orb-trigger" id="mp-orb-trigger" aria-label="MAGTECH 主导航">
+                <span class="mp-logo-orb">
+                    <img src="image_1/logo.webp" alt="MAGTECH Logo">
+                </span>
+            </button>
+
+            <div class="mp-orb-track" id="mp-orb-track">
+                <button type="button" class="mp-nav-btn" id="mp-chapters-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                    <span data-sb="chapters">章节预览</span>
+                </button>
+
+                <button type="button" class="mp-nav-btn" data-scroll="model-showcase">
+                    <span data-sb="nav3d">3D 定制</span>
+                </button>
+
+                <button type="button" class="mp-nav-btn" data-scroll="train-experience-up">
+                    <span data-sb="navLev">气垫悬浮</span>
+                </button>
+
+                <a href="ride.html" class="mp-nav-btn">
+                    <span class="mp-live-dot" aria-hidden="true"></span>
+                    <span data-sb="ride">沉浸叫车</span>
+                </a>
+
+                <span class="mp-v-sep" aria-hidden="true"></span>
+
+                <button type="button" class="mp-nav-btn" id="mp-contact-btn">
+                    <span data-sb="contact">联系我们</span>
+                </button>
+
+                <button type="button" class="mp-nav-btn" id="lang-btn" aria-label="切换语言">
+                    <span id="lang-btn-text" data-sb="langShort">EN</span>
+                </button>
             </div>
         </div>
-    </nav>
+
+        <!-- 虚拟 Nav 正下方滑出的高透明毛玻璃副面板（章节快速预览 / 联系我们） -->
+        <section class="mp-drop-panel" id="mp-drop-panel" aria-label="快捷副面板">
+            <div class="mp-drop-inner">
+                <div class="mp-drop-head">
+                    <div>
+                        <h2 class="mp-drop-title" id="mp-drop-title">章节快速预览</h2>
+                        <span class="mp-drop-sub" id="mp-drop-sub">点击直达任意体验区块</span>
+                    </div>
+                    <button type="button" class="mp-drop-close" id="mp-drop-close" aria-label="关闭面板">×</button>
+                </div>
+
+                <div class="mp-drop-body">
+                    <div class="mp-panel-view is-active" id="mp-panel-chapters">
+                        <div class="mp-chapter-grid" id="mp-chapter-list"></div>
+                    </div>
+
+                    <div class="mp-panel-view" id="mp-panel-contact">
+                        <p class="mp-contact-intro" data-sb="contactIntro">对 MagPod 轨道出行方案感兴趣？随时在此留言，我们会尽快回复。</p>
+                        <form action="https://formspree.io/f/xqeeajwp" method="POST" class="mp-quick-form">
+                            <input type="text" name="name" placeholder="您的称呼" data-sb="namePh" required>
+                            <input type="email" name="email" placeholder="电子邮箱" data-sb="emailPh" required>
+                            <textarea name="message" rows="4" placeholder="想了解的内容或建议…" data-sb="msgPh" required></textarea>
+                            <button type="submit" class="mp-quick-submit" data-sb="sendBtn">发送消息</button>
+                        </form>
+                        <div class="mp-quick-mail-box">
+                            <span data-sb="directMail">业务与合作邮箱</span>
+                            <a href="mailto:leizehao2022@outlook.com">leizehao2022@outlook.com</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
 
     <main>
 
-        <section class="home-hero" aria-labelledby="home-hero-title">
+        <section class="home-hero" id="hero-top" aria-labelledby="home-hero-title">
             <div class="home-hero-copy">
                 <h1 id="home-hero-title" data-i18n="hero.title">你的时间，由你掌控。你的出行，由你选择</h1>
                 <p data-i18n="hero.description">MagPod —— 铁轨上的专属座舱。无需等车，随来随走。</p>
+                <div class="home-hero-actions">
+                    <a href="ride.html" class="ride-orb-cta" aria-label="沉浸体验手机叫车" data-i18n-aria="hero.cta">
+                        <span class="ride-orb-sphere" aria-hidden="true">
+                            <svg class="ride-orb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14"></path>
+                                <polyline points="13 6 19 12 13 18"></polyline>
+                            </svg>
+                        </span>
+                        <span class="ride-orb-copy">
+                            <span class="ride-orb-title" data-i18n="hero.cta">沉浸体验手机叫车</span>
+                            <span class="ride-orb-sub" data-i18n="hero.ctaSub">成都 ↔ 重庆 · 随来随走</span>
+                        </span>
+                        <span class="ride-orb-arrow" aria-hidden="true">→</span>
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -51,7 +123,7 @@
             </iframe>
         </section>
 
-        <section class="history-experience" aria-label="发展历史">
+        <section class="history-experience" id="sec-history" aria-label="发展历史">
             <iframe data-src="./experience/history.html" title="发展历史" loading="lazy"></iframe>
         </section>
 
@@ -60,7 +132,7 @@
                 scrolling="no"></iframe>
         </section>
 
-        <section class="back1-experience" aria-label="列车背景展示">
+        <section class="back1-experience" id="sec-back1" aria-label="列车背景展示">
             <iframe id="back1-frame" data-src="./experience/back1.html" title="列车背景展示" loading="lazy"
                 scrolling="no"></iframe>
         </section>
@@ -122,16 +194,16 @@
                 class="experience-frame" loading="lazy" scrolling="no"></iframe>
         </section>
 
-        <section class="train-experience" aria-label="编组">
+        <section class="train-experience" id="sec-formation" aria-label="编组">
             <iframe data-src="./experience/formation.html" title="编组" class="experience-frame" loading="lazy"
                 scrolling="no"></iframe>
         </section>
 
-        <section class="history-experience" aria-label="座椅展示">
+        <section class="history-experience" id="sec-seat" aria-label="座椅展示">
             <iframe data-src="./experience/seat.html" title="座椅模型展示" loading="lazy"></iframe>
         </section>
 
-        <section class="history-experience" aria-label="chenei展示">
+        <section class="history-experience" id="sec-chenei" aria-label="chenei展示">
             <iframe data-src="./experience/chenei.html" title="车内展示" loading="lazy"></iframe>
         </section>
 
@@ -140,7 +212,7 @@
                 scrolling="no"></iframe>
         </section>
 
-        <section class="color-carousel-experience" aria-label="列车涂装轮播">
+        <section class="color-carousel-experience" id="sec-carousel" aria-label="列车涂装轮播">
             <iframe data-src="./experience/color-carousel.html" title="列车涂装轮播" loading="lazy" scrolling="no"></iframe>
         </section>
 
@@ -201,10 +273,11 @@
         </div>
     </footer>
 
-    <script src="script.js"></script>
-    <script src="i18n.js"></script>
-    <script src="scroll-fade.js"></script>
-    <script src="page-transition.js"></script>
+    <script src="script.js?v=20261216-2"></script>
+    <script src="i18n.js?v=20261216-2"></script>
+    <script src="sidebar.js?v=20261216-4"></script>
+    <script src="scroll-fade.js?v=20261216-2"></script>
+    <script src="page-transition.js?v=20261216-2"></script>
     <script>
         (() => {
             let scheduled = false;
